@@ -1,10 +1,868 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>CyberGuard AI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06161F">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CyberGuard AI - Cybersecurity Awareness & Phishing Detection</title>
+<style>
+:root{--ink:#06161F;--panel:#0B2230;--panel2:#10303F;--line:#1C4153;--text:#E4F1F5;--mute:#8DAEBB;--ice:#5CE1E6;--amber:#FFB547;--coral:#FF5D73;--mint:#40D99B;--violet:#9A8CFF;
+--head:'Trebuchet MS','Segoe UI',system-ui,sans-serif;--body:system-ui,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--ink);color:var(--text);line-height:1.55;min-height:100vh;
+background-image:radial-gradient(circle at 85% -10%,rgba(92,225,230,.13),transparent 45%),radial-gradient(circle at -10% 110%,rgba(154,140,255,.12),transparent 40%);background-attachment:fixed}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.2}
+a{color:var(--ice);text-decoration:none}
+code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.9em;color:var(--ice);word-break:break-all}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* shell */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#071B27,#05121A);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:1.15rem;padding:4px 10px 16px}
+.brand .lg{font-size:1.5rem}.brand small{display:block;font-weight:500;font-size:.68rem;color:var(--mute);font-family:var(--body)}
+.nv{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--mute);font-weight:500;font-size:.94rem;margin-bottom:2px;cursor:pointer}
+.nv:hover{background:var(--panel);color:var(--text)}
+.nv.on{background:linear-gradient(90deg,rgba(92,225,230,.18),transparent);color:var(--ice);box-shadow:inset 3px 0 0 var(--ice)}
+.nv .e{width:22px;text-align:center}
+.grp{font-size:.72rem;color:#5f8393;margin:14px 12px 6px;font-weight:700}
+.main{padding:26px 32px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.top h1{font-size:1.6rem}.top p{color:var(--mute);font-size:.93rem}
+.who{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--ice),var(--violet));display:grid;place-items:center;color:#04202b;font-weight:800;font-family:var(--head);flex:none}
+.bnav{display:none}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card.flat{border-radius:12px;background:var(--panel2);padding:14px}
+.card h3{font-size:1.05rem;margin-bottom:12px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.gm{grid-template-columns:2fr 1fr}
+.stat{display:flex;gap:14px;align-items:center}
+.stat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;background:rgba(92,225,230,.12);flex:none}
+.stat b{font-family:var(--head);font-size:1.6rem;display:block;line-height:1}.stat span{color:var(--mute);font-size:.84rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text);cursor:pointer;transition:.2s}
+.tile:hover{transform:translateY(-3px);border-color:var(--ice)}
+.tile .e{font-size:1.7rem;display:block;margin-bottom:8px}.tile b{font-family:var(--head);display:block;font-size:.97rem}.tile span.d{font-size:.8rem;color:var(--mute)}
+/* forms */
+label{display:block;font-size:.85rem;font-weight:600;color:var(--mute);margin:12px 0 6px}
+input,select,textarea{width:100%;background:#071A25;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;min-height:46px}
+input[type=checkbox]{width:auto;min-height:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ice);box-shadow:0 0 0 3px rgba(92,225,230,.15)}
+textarea{min-height:120px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ice);color:#04202b;border:0;border-radius:10px;padding:11px 20px;min-height:46px;font-weight:700;font-family:var(--head);font-size:.92rem;cursor:pointer}
+.btn:active{transform:scale(.98)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:var(--coral);color:#2a0710}.btn.mint{background:var(--mint)}.btn.sm{padding:6px 12px;font-size:.8rem;min-height:36px;border-radius:8px}.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.nw{flex-wrap:nowrap}.row>input,.row>select{flex:1;min-width:140px}
+.muted{color:var(--mute)}.sm{font-size:.85rem}.center{text-align:center}.mt{margin-top:16px}.mb{margin-bottom:16px}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:rgba(64,217,155,.15);color:var(--mint)}.badge.warn{background:rgba(255,181,71,.15);color:var(--amber)}.badge.bad{background:rgba(255,93,115,.16);color:var(--coral)}.badge.info{background:rgba(92,225,230,.14);color:var(--ice)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th{text-align:left;color:var(--mute);font-weight:600;padding:10px;border-bottom:1px solid var(--line);font-size:.8rem}
+td{padding:11px 10px;border-bottom:1px solid rgba(28,65,83,.6);vertical-align:top}.tw{overflow-x:auto}
+.alert{padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:.92rem;border:1px solid}
+.alert.ok{background:rgba(64,217,155,.1);border-color:rgba(64,217,155,.4);color:var(--mint)}.alert.err{background:rgba(255,93,115,.1);border-color:rgba(255,93,115,.4);color:var(--coral)}
+.bar{height:8px;background:#071A25;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),var(--violet));border-radius:99px;transition:width .8s}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:99px;font-size:.82rem;cursor:pointer;font-family:inherit}.chip:hover,.chip.on{border-color:var(--ice)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--panel2);border:1px solid var(--amber);border-radius:14px;padding:14px 18px;z-index:99;display:flex;gap:12px;align-items:center;max-width:340px;animation:pop .4s}
+.toast .e{font-size:1.6rem}@keyframes pop{from{transform:translateY(20px);opacity:0}}
+/* ring */
+.ring{--v:0;--col:var(--ice);--s:150px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;position:relative;flex:none;background:conic-gradient(var(--col) calc(var(--v)*1%),#0a1f2b 0)}
+.ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--panel)}
+.ring div{position:relative;text-align:center;font-family:var(--head)}.ring b{font-size:calc(var(--s)/3.6);display:block;line-height:1}.ring span{font-size:.72rem;color:var(--mute);font-family:var(--body)}
+/* scanner */
+.scanbox{display:flex;gap:10px}.scanbox input{padding:15px 18px;border-radius:14px}
+.result{display:none;margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel2);animation:pop .4s}.result.show{display:block}
+.rh{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.reason{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.92rem}.reason b{min-width:42px;color:var(--amber);font-family:var(--head)}
+.loading{display:none;margin-top:16px;color:var(--ice)}.loading.show{display:block}
+.scanline{height:3px;background:linear-gradient(90deg,transparent,var(--ice),transparent);animation:scan 1.1s infinite;border-radius:3px;margin-top:8px}@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* chat */
+.chat{height:440px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px}
+.msg{max-width:84%;padding:11px 15px;border-radius:16px;font-size:.94rem;animation:pop .3s}
+.msg.bot{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}.msg.me{background:var(--ice);color:#04202b;border-bottom-right-radius:4px;align-self:flex-end;font-weight:500}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:15px 18px;border-radius:12px;margin-bottom:10px;cursor:pointer;font:inherit}
+.opt.right{background:rgba(64,217,155,.16);border-color:var(--mint)}.opt.wrong{background:rgba(255,93,115,.16);border-color:var(--coral)}
+.timer{height:6px;background:#071A25;border-radius:9px;overflow:hidden}.timer i{display:block;height:100%;background:var(--amber);width:100%}
+/* simulator */
+.mock{background:#f5f7fa;color:#1d2733;border-radius:12px;overflow:hidden;font-family:Arial,sans-serif;font-size:.92rem;border:1px solid #d9e0e7}
+.mock .b2{background:#e3e8ee;padding:8px 14px;font-size:.78rem;color:#4a5866;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;word-break:break-all}
+.mock .bd{padding:16px}.mock .bd p{margin-bottom:10px}.mock .hot{cursor:pointer;border-radius:4px}.mock .hot.found{background:rgba(255,93,115,.3);outline:2px solid #ff5d73}
+.mock .fb{display:inline-block;background:#1a73e8;color:#fff;padding:9px 20px;border-radius:6px;font-weight:bold}.mock .sms{background:#dcf8c6;padding:12px 14px;border-radius:12px;max-width:340px}
+/* cert */
+.cert{background:#fffdf6;color:#1b2a33;border:12px double #c9a24b;padding:42px 46px;text-align:center;max-width:900px;margin:auto;border-radius:6px;font-family:Georgia,serif}
+.cert h1{font-size:2.1rem;letter-spacing:.04em;color:#0b3a4a}.cert .nm{font-size:2.3rem;font-style:italic;border-bottom:2px solid #c9a24b;display:inline-block;padding:0 36px 4px;margin:14px 0;color:#0b3a4a}
+.cert .seal{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#e6c36a,#b88a2a);margin:20px auto 0;display:grid;place-items:center;color:#fff;font-size:2.5rem;box-shadow:0 0 0 6px rgba(201,162,75,.3)}
+.cert .meta{display:flex;justify-content:space-between;margin-top:24px;font-size:.9rem;font-family:var(--body);gap:8px;flex-wrap:wrap}
+/* ach */
+.ach{text-align:center;opacity:.4;filter:grayscale(1)}.ach.on{opacity:1;filter:none;border-color:var(--amber)}.ach .e{font-size:2.2rem;display:block;margin-bottom:6px}
+/* charts */
+.donut{width:150px;display:block;margin:auto}.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:.8rem;color:var(--mute)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.hb{display:grid;grid-template-columns:96px 1fr 30px;gap:10px;align-items:center;margin:8px 0;font-size:.84rem}.hb span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson p{margin-bottom:12px}.lesson ul,.lesson ol{padding-left:22px;margin-bottom:12px}.lesson{line-height:1.85}
+/* landing/auth */
+.wrap{max-width:1100px;margin:auto;padding:0 22px}
+.navtop{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:10px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:30px 0 60px}
+.hero h1{font-size:3rem;font-weight:800}.lead{font-size:1.1rem;color:var(--mute);margin:16px 0 24px;max-width:520px}
+.radar{width:100%;aspect-ratio:1;border-radius:50%;position:relative;max-width:400px;margin:auto;background:repeating-radial-gradient(circle,transparent 0 40px,rgba(92,225,230,.18) 41px 42px),radial-gradient(circle,rgba(92,225,230,.08),transparent 70%)}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(92,225,230,.5),transparent 25%);animation:spin 5s linear infinite}
+.radar .bl{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 14px var(--coral);animation:blink 2.4s infinite}
+.radar .core{position:absolute;inset:36%;border-radius:50%;background:var(--panel);border:1px solid var(--ice);display:grid;place-items:center;font-size:2.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.2}}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}.auth .card{width:100%;max-width:440px;padding:30px}
+.foot{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--mute);font-size:.85rem}
+.hide{display:none!important}
+.navtop .btn,.btn.sm{white-space:nowrap}.navtop .brand{white-space:nowrap}
+@media(max-width:980px){
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.shell{grid-template-columns:1fr}
+.side{position:fixed;left:-330px;width:min(300px,86vw);z-index:70;transition:.25s;box-shadow:10px 0 40px rgba(0,0,0,.5);padding-bottom:90px;top:0}.side.open{left:0}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(7,27,39,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute);background:none;border:0;font:inherit;font-size:.68rem;font-weight:600;padding:5px 0;border-radius:12px;min-height:50px;cursor:pointer}
+.bnav .e{font-size:1.3rem}.bnav .on{color:var(--ice);background:rgba(92,225,230,.1)}
+.main{padding:0 16px 40px}
+.top{position:sticky;top:0;z-index:40;background:rgba(6,22,31,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+.top h1{font-size:1.2rem}.top p{display:none}.who .lv{display:none}
+.g4{grid-template-columns:repeat(2,1fr)}.g3,.gm,.g2{grid-template-columns:1fr}
+.card{padding:16px;border-radius:16px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile{padding:14px}
+.hero{grid-template-columns:1fr;padding-top:10px}.hero h1{font-size:2.1rem}.radar{max-width:260px}
+.scanbox{flex-direction:column}.btn{min-height:48px}.btn.sm{min-height:38px}
+.chat{height:calc(100vh - 400px);min-height:260px}.msg{max-width:93%}
+.toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:none}
+.cert{border-width:8px;padding:22px 14px}.cert h1{font-size:1.25rem}.cert .nm{font-size:1.5rem;padding:0 8px}.cert .meta{flex-direction:column;text-align:center}
+.hb{grid-template-columns:80px 1fr 28px}
+}
+@media(max-width:600px){.navtop .brand{font-size:1rem}.navtop .btn{padding:6px 12px}}
+@media(max-width:380px){.tiles,.g4{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0}.side,.top,.noprint,.bnav{display:none!important}.shell{display:block}.main{padding:0}.cert{border-width:10px;max-width:none}}
+</style>
 </head>
 <body>
-    <h1>Welcome to CyberGuard AI</h1>
-    <p>My website is live!</p>
-</body>
-</html>
+<div id="app"></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+/* =====================================================================
+   CyberGuard AI - single-file edition (no server, no internet needed)
+   All data lives in this browser (localStorage). Demo / viva friendly.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => Date.now();
+const ago = t => { const d = (now() - t) / 1000; if (d < 60) return 'just now'; if (d < 3600) return Math.floor(d / 60) + ' min ago'; if (d < 86400) return Math.floor(d / 3600) + ' h ago'; return new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const hashPw = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'h' + (h >>> 0).toString(16) + '.' + s.length; };
+const ML = {"names": ["url_len", "host_len", "dots", "hyphens", "digits_ratio", "has_at", "is_ip", "not_https", "subdomains", "susp_tld", "shortener", "punycode", "kw_hits", "brand_abuse", "entropy", "path_depth", "has_port", "double_slash", "many_params"], "mean": [38.78, 15.9853, 1.7522, 0.3812, 0.1188, 0.0938, 0.1028, 0.3972, 0.7522, 0.3972, 0.0, 0.0, 0.7406, 0.3281, 3.2827, 1.3975, 0.0, 0.0, 0.1028], "scale": [14.4221, 5.8165, 0.8341, 0.6612, 0.2354, 0.2915, 0.3037, 0.4893, 0.8341, 0.4893, 1.0, 1.0, 0.8194, 0.4695, 0.4602, 0.748, 1.0, 1.0, 0.3037], "coef": [0.4915, 0.4353, 0.0675, 0.6833, 1.1006, 0.6346, 0.849, 1.66, 0.0675, 1.392, 0.0, 0.0, 1.1892, 0.3932, 0.1588, -0.1077, 0.0, 0.0, 0.4171], "b": -0.0795};
+
+/* ---------------- seed data ---------------- */
+const ACH = [
+  { code: 'first_scan', title: 'First Catch', desc: 'Scan your first URL', icon: '🔍', xp: 20 },
+  { code: 'link_hunter', title: 'Link Hunter', desc: 'Scan 10 links', icon: '🔗', xp: 50 },
+  { code: 'qr_guardian', title: 'QR Guardian', desc: 'Check a QR code before opening it', icon: '📷', xp: 30 },
+  { code: 'mail_inspector', title: 'Mail Inspector', desc: 'Analyze a suspicious email', icon: '✉️', xp: 30 },
+  { code: 'quiz_rookie', title: 'Quiz Rookie', desc: 'Finish your first quiz', icon: '🧠', xp: 20 },
+  { code: 'quiz_master', title: 'Quiz Master', desc: 'Score 90% or more in a quiz', icon: '🏆', xp: 80 },
+  { code: 'phish_spotter', title: 'Phish Spotter', desc: 'Get 5 simulator scenarios right', icon: '🎯', xp: 60 },
+  { code: 'reporter', title: 'Watchful Citizen', desc: 'File an incident report', icon: '🚩', xp: 30 },
+  { code: 'vault_keeper', title: 'Vault Keeper', desc: 'Build a password rated Excellent', icon: '🔑', xp: 40 },
+  { code: 'scholar', title: 'Cyber Scholar', desc: 'Finish a whole Academy course', icon: '🎓', xp: 100 },
+  { code: 'chatty', title: 'Curious Mind', desc: 'Ask the AI Assistant 5 questions', icon: '💬', xp: 20 },
+  { code: 'certified', title: 'Certified Defender', desc: 'Earn your certificate', icon: '📜', xp: 150 },
+];
+const COURSES = [
+  { id: 1, title: 'Phishing Defence 101', desc: 'Learn how phishing works and how to spot it in emails, SMS and websites.', level: 'beginner', icon: '✉️', xp: 100 },
+  { id: 2, title: 'Password & Account Safety', desc: 'Build strong passwords, use 2FA and keep accounts out of attackers\' hands.', level: 'beginner', icon: '🔑', xp: 100 },
+  { id: 3, title: 'Social Engineering & Scams', desc: 'Understand how attackers manipulate people and how to say no.', level: 'intermediate', icon: '🎭', xp: 120 },
+  { id: 4, title: 'Malware & Safe Browsing', desc: 'Know malware types, safe downloads, public Wi-Fi risks and privacy basics.', level: 'intermediate', icon: '🐛', xp: 120 },
+];
+const LESSONS = [
+  [1, 'What is phishing?', '<p>Phishing is a trick where an attacker pretends to be a trusted person or company so you give away passwords, OTPs or money.</p><ul><li><b>Email phishing</b> - mass fake emails</li><li><b>Spear phishing</b> - targeted at you personally</li><li><b>Smishing / Vishing</b> - SMS and phone calls</li><li><b>Quishing</b> - malicious QR codes</li></ul><p>Goal: create <em>urgency</em> so you act before you think.</p>'],
+  [1, 'Anatomy of a malicious link', '<p>The real owner of a link is the registered domain just before the first single slash.</p><p><code>https://paypal.com.secure-login.xyz/verify</code> belongs to <b>secure-login.xyz</b>, not PayPal.</p><ul><li>Hover or long-press before you open</li><li>Look for @, IP addresses and long random strings</li><li>Shorteners (bit.ly) hide the destination - expand them first</li></ul>'],
+  [1, 'Red flags in emails', '<ul><li>Urgent language: "act within 24 hours"</li><li>Generic greeting: "Dear customer"</li><li>Sender domain slightly wrong (<code>amaz0n-support.com</code>)</li><li>Unexpected attachments (.zip, .exe, .html)</li><li>Requests for OTP, password or card number</li></ul><p>No real bank or college asks for your password by email.</p>'],
+  [1, 'What to do if you clicked', '<ol><li>Disconnect from the network if a file was downloaded</li><li>Change the password of the affected account immediately</li><li>Enable 2-factor authentication</li><li>Tell your college IT team and use <b>Incident Reporting</b></li><li>Monitor bank and email activity</li></ol>'],
+  [2, 'Why passwords get cracked', '<p>Attackers use <b>dictionary attacks</b>, <b>credential stuffing</b> (reusing leaked passwords) and <b>brute force</b>. Length matters most: every extra character multiplies the work.</p><p>Avoid names, birthdays, <code>password123</code> and keyboard walks like <code>qwerty</code>.</p>'],
+  [2, 'Passphrases & password managers', '<p>Four or five random words (<code>orbit-lemon-drift-canal</code>) are easier to remember and harder to crack than <code>P@ssw0rd!</code>.</p><p>Use a password manager so every account gets a unique password.</p>'],
+  [2, '2FA and recovery safety', '<p>Two-factor authentication adds a second proof. Prefer an <b>authenticator app</b> over SMS. Never share OTPs - not even with someone claiming to be bank staff.</p><p>Keep recovery email and phone updated.</p>'],
+  [3, 'The psychology of manipulation', '<p>Social engineers use <b>authority</b> ("I am from the bank"), <b>urgency</b>, <b>fear</b>, <b>curiosity</b> and <b>reward</b> ("you won a laptop").</p><p>Pause. Verify using an official number you look up yourself.</p>'],
+  [3, 'Common student scams', '<ul><li>Fake internship / job offers asking for a "registration fee"</li><li>Scholarship scams</li><li>Fake exam result or hall-ticket links</li><li>UPI "collect request" tricks - you never need a PIN to <i>receive</i> money</li></ul>'],
+  [3, 'Building a verify-first habit', '<p>Use the <b>S.T.O.P.</b> habit: <b>S</b>low down, <b>T</b>hink who benefits, <b>O</b>bserve the details, <b>P</b>rove it through another channel.</p>'],
+  [4, 'Types of malware', '<ul><li><b>Virus / Worm</b> - spreads itself</li><li><b>Trojan</b> - disguised as useful software</li><li><b>Ransomware</b> - locks files for money</li><li><b>Spyware / Keylogger</b> - steals what you type</li></ul>'],
+  [4, 'Safe downloads & updates', '<p>Download only from official sites and app stores. Avoid cracked software and "free" paid tools - they are the #1 malware carrier for students.</p><p>Keep OS, browser and antivirus updated.</p>'],
+  [4, 'Public Wi-Fi & privacy', '<p>Open Wi-Fi lets others spy on unencrypted traffic. Prefer mobile data for banking, check for <code>https</code>, and use a trusted VPN when you must use public networks.</p><p>Review app permissions and social media privacy settings regularly.</p>'],
+];
+const QRAW = [
+  ['phishing', 'Which URL most likely belongs to the real PayPal?', 'paypal.com.secure-login.xyz', 'paypal.com', 'paypa1.com', 'paypal-support.top', 'B', 'The owner of a URL is the domain just before the first single slash. Only paypal.com is PayPal.'],
+  ['phishing', 'An email says "Your account will be closed in 24 hours - click here". This is an example of:', 'Good customer service', 'Urgency tactic', 'Newsletter', 'System update', 'B', 'Urgency is the most common phishing trigger.'],
+  ['phishing', 'What should you do before opening a link in a message?', 'Click quickly', 'Preview the real URL first', 'Forward to friends', 'Reply with your password', 'B', 'Previewing reveals the real destination.'],
+  ['phishing', 'Which attachment is the riskiest?', 'invoice.pdf', 'photo.jpg', 'salary_slip.html.exe', 'notes.txt', 'C', 'Double extensions hide executable files.'],
+  ['phishing', 'Phishing through SMS is called:', 'Vishing', 'Smishing', 'Pharming', 'Spoofing', 'B', 'SMS + phishing = smishing.'],
+  ['phishing', 'A QR code on a poster asks you to log in to pay a "parking fine". This is probably:', 'Quishing', 'Encryption', 'A firewall', 'Backup', 'A', 'Malicious QR codes are called quishing.'],
+  ['passwords', 'Which password is the strongest?', 'Ayaan@123', 'qwerty2024', 'orbit-lemon-drift-canal-92', 'P@ssw0rd', 'C', 'Long random passphrases beat short complex ones.'],
+  ['passwords', 'Reusing one password on many sites is dangerous because of:', 'Credential stuffing', 'Overheating', 'Slow internet', 'Pop-ups', 'A', 'Leaked passwords are tried on other sites automatically.'],
+  ['passwords', 'The best second factor is usually:', 'SMS OTP shared with a friend', 'Authenticator app', 'Security question', 'Birthday', 'B', 'Authenticator apps resist SIM-swap attacks.'],
+  ['passwords', 'A bank employee calls and asks for your OTP to "cancel a fraud". You should:', 'Share it', 'Hang up and call the official bank number', 'Share half of it', 'Send it by SMS', 'B', 'Nobody legitimate ever needs your OTP.'],
+  ['passwords', 'A password manager helps you:', 'Create and store unique passwords', 'Speed up Wi-Fi', 'Block ads', 'Delete viruses', 'A', 'Unique passwords limit the damage of any leak.'],
+  ['malware', 'Software that locks your files and demands money is:', 'Spyware', 'Ransomware', 'Adware', 'Firmware', 'B', 'Ransomware encrypts files for ransom.'],
+  ['malware', 'Which is the safest place to download an app?', 'Random forum link', 'Official app store / vendor website', 'Torrent site', 'Chat group file', 'B', 'Official sources reduce the risk of trojans.'],
+  ['malware', 'A keylogger mainly steals:', 'Battery', 'What you type', 'Wi-Fi speed', 'Screen brightness', 'B', 'Keyloggers record keystrokes.'],
+  ['malware', 'Why are OS updates important?', 'They patch security holes', 'They change wallpapers', 'They delete files', 'They slow the PC', 'A', 'Updates fix vulnerabilities attackers exploit.'],
+  ['malware', 'A USB drive found in the parking lot should be:', 'Plugged in to find the owner', 'Not used', 'Formatted on your laptop', 'Opened only out of curiosity', 'B', 'Dropped USB devices are a classic attack.'],
+  ['social', '"You won a laptop! Pay Rs. 499 delivery fee" is most likely:', 'A lucky draw', 'A scam', 'A scholarship', 'A refund', 'B', 'Prizes you did not enter for are scams.'],
+  ['social', 'The S.T.O.P. habit starts with:', 'Share', 'Slow down', 'Send money', 'Skip', 'B', 'Slow down before reacting.'],
+  ['social', 'A caller claims to be from IT and needs your login to "fix your account". You should:', 'Give it', 'Verify through the official IT desk', 'Give only username', 'Ask them to email you', 'B', 'Verify identity through a channel you choose.'],
+  ['social', 'To RECEIVE money on UPI you must:', 'Enter your PIN', 'Never enter your PIN', 'Share your card number', 'Install remote access apps', 'B', 'A PIN is only for sending money.'],
+  ['social', 'An internship offer that asks for a registration fee is probably:', 'Normal', 'A scam', 'A scholarship', 'A discount', 'B', 'Genuine internships do not charge candidates.'],
+  ['privacy', 'Public Wi-Fi is best used for:', 'Online banking', 'Casual browsing with https', 'Entering card details', 'Sharing OTPs', 'B', 'Avoid sensitive actions on open networks.'],
+  ['privacy', 'The padlock icon in the browser means:', 'The site is safe and honest', 'The connection is encrypted', 'The site is government approved', 'No malware exists', 'B', 'HTTPS encrypts traffic but phishing sites can use it too.'],
+  ['privacy', 'Which post is risky on social media?', 'A hobby photo', 'Your hall ticket with roll number and DOB', 'A quote', 'A sunset', 'B', 'Personal documents help identity thieves.'],
+  ['privacy', 'What is two-factor authentication?', 'Two passwords', 'Password plus another proof', 'Two usernames', 'Two browsers', 'B', 'It combines something you know with something you have.'],
+  ['privacy', 'Before installing a flashlight app that wants contacts and SMS permission you should:', 'Allow all', 'Deny unnecessary permissions', 'Ignore', 'Share with friends', 'B', 'Apps should only get permissions they need.'],
+];
+function seed() {
+  let lid = 0;
+  return {
+    nid: 1000, session: null,
+    users: [
+      { id: 1, name: 'Administrator', email: 'admin@cyberguard.local', pw: hashPw('Admin@123'), role: 'admin', roll: '', xp: 0, status: 'active', created: now() },
+      { id: 2, name: 'Demo Student', email: 'student@cyberguard.local', pw: hashPw('Student@123'), role: 'student', roll: '85', xp: 0, status: 'active', created: now() },
+    ],
+    scans: [], emails: [], incidents: [], progress: [], attempts: [], sims: [], ach: [], certs: [],
+    courses: COURSES.map(c => ({ ...c })),
+    lessons: LESSONS.map(l => ({ id: ++lid, c: l[0], title: l[1], html: l[2], o: lid })),
+    questions: QRAW.map((r, i) => ({ id: i + 1, cat: r[0], q: r[1], o: [r[2], r[3], r[4], r[5]], a: 'ABCD'.indexOf(r[6]), x: r[7] })),
+    settings: { site: 'CyberGuard AI', institute: 'Your College Name', quizSecs: 20, quizQ: 10, certMin: 60, reg: true },
+  };
+}
+
+/* ---------------- storage ---------------- */
+const LS = 'cyberguard_single_v1';
+let DB, memOnly = false;
+function load() { try { DB = JSON.parse(localStorage.getItem(LS)); } catch (e) { memOnly = true; } if (!DB || !DB.users) DB = seed(); }
+function save() { if (memOnly) return; try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) { memOnly = true; } }
+const nid = () => ++DB.nid;
+const curUser = () => DB.users.find(u => u.id === DB.session) || null;
+const userById = id => DB.users.find(u => u.id === id);
+
+/* ---------------- gamification ---------------- */
+const PEND = [];
+function addXP(uid, x) { const u = userById(uid); if (u) u.xp += x; }
+function grant(uid, code) {
+  if (DB.ach.some(a => a.u === uid && a.code === code)) return null;
+  const a = ACH.find(a => a.code === code); if (!a) return null;
+  DB.ach.push({ u: uid, code, t: now() }); addXP(uid, a.xp); PEND.push(a); return a;
+}
+function levelInfo(xp) {
+  const names = ['Newbie', 'Observer', 'Defender', 'Guardian', 'Sentinel', 'Cyber Warden', 'Grand Shield'];
+  const lvl = Math.min(names.length, 1 + Math.floor(xp / 150)), base = (lvl - 1) * 150;
+  return { level: lvl, name: names[lvl - 1], into: xp - base, need: 150, pct: Math.min(100, Math.round((xp - base) / 150 * 100)) };
+}
+function secScore(uid) {
+  const lessons = DB.lessons.length, done = DB.progress.filter(p => p.u === uid && DB.lessons.some(l => l.id === p.l)).length;
+  const learn = lessons ? Math.min(100, Math.round(done / lessons * 100)) : 0;
+  const at = DB.attempts.filter(a => a.u === uid).slice(-5);
+  const quiz = at.length ? at.reduce((s, a) => s + a.score / a.total * 100, 0) / at.length : 0;
+  const sims = DB.sims.filter(s => s.u === uid), sim = sims.length ? Math.round(sims.filter(s => s.ok).length / sims.length * 100) : 0;
+  const practice = Math.min(100, DB.scans.filter(s => s.u === uid).length * 10 + DB.emails.filter(s => s.u === uid).length * 10);
+  return { total: Math.round(learn * .3 + quiz * .3 + sim * .25 + practice * .15), learn, quiz: Math.round(quiz), sim, practice };
+}
+
+/* ---------------- phishing engine (same 19 features as the Python service) ---------------- */
+const SUSP_TLD = new Set(['xyz', 'top', 'tk', 'ml', 'ga', 'cf', 'gq', 'click', 'work', 'zip', 'country', 'loan', 'support', 'monster', 'icu']);
+const SHORT = new Set(['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'is.gd', 'cutt.ly', 'rb.gy', 'ow.ly', 'shorturl.at']);
+const KW = ['login', 'verify', 'update', 'secure', 'account', 'bank', 'confirm', 'password', 'free', 'gift', 'bonus', 'wallet', 'otp', 'kyc', 'suspend', 'signin', 'billing', 'unlock', 'claim', 'prize'];
+const BRANDS = ['paypal', 'google', 'amazon', 'microsoft', 'apple', 'facebook', 'instagram', 'netflix', 'sbi', 'hdfc', 'icici', 'paytm', 'whatsapp', 'flipkart', 'linkedin', 'github'];
+const normUrl = u => { u = String(u || '').trim(); return u && !/^[a-z][a-z0-9+.\-]*:\/\//i.test(u) ? 'http://' + u : u; };
+function entropy(s) { if (!s) return 0; const m = {}; for (const c of s) m[c] = (m[c] || 0) + 1; return -Object.values(m).reduce((a, n) => a + (n / s.length) * Math.log2(n / s.length), 0); }
+function features(raw) {
+  const u = normUrl(raw); let p = null; try { p = new URL(u); } catch (e) { }
+  const host = p ? p.hostname.toLowerCase() : '', parts = host.split('.');
+  const registered = parts.length >= 2 ? parts.slice(-2).join('.') : host;
+  const m = u.match(/^[a-z][a-z0-9+.\-]*:\/\/[^\/?#]*([^?#]*)(?:\?([^#]*))?/i), path = m ? m[1] : '', query = m && m[2] ? m[2] : '';
+  let brand = 0; for (const b of BRANDS) { if (host.includes(b) && !new RegExp('(^|\\.)' + b + '\\.(com|in|co\\.in|net|org)$').test(host)) { brand = 1; break; } }
+  const low = u.toLowerCase(), cnt = (s, c) => s.split(c).length - 1;
+  const f = {
+    url_len: u.length, host_len: host.length, dots: cnt(host, '.'), hyphens: cnt(host, '-'),
+    digits_ratio: (host.match(/\d/g) || []).length / Math.max(1, host.length), has_at: +u.includes('@'),
+    is_ip: +/^\d{1,3}(\.\d{1,3}){3}$/.test(host), not_https: +(!p || p.protocol !== 'https:'),
+    subdomains: Math.max(0, parts.length - 2), susp_tld: +SUSP_TLD.has(parts[parts.length - 1]), shortener: +SHORT.has(host),
+    punycode: +host.includes('xn--'), kw_hits: KW.filter(k => low.includes(k)).length, brand_abuse: brand,
+    entropy: +entropy(host).toFixed(3), path_depth: cnt(path, '/'), has_port: +!!(p && p.port && p.port !== '80' && p.port !== '443'),
+    double_slash: +path.includes('//'), many_params: +(cnt(query, '&') >= 3),
+  };
+  return { f, host, registered };
+}
+function ruleScore(f, host) {
+  let s = 0; const r = [], add = (n, t) => { s += n; r.push({ points: n, text: t }); };
+  if (!host) return { s: 90, r: [{ points: 90, text: 'Not a valid URL' }] };
+  if (f.is_ip) add(30, 'Uses a raw IP address instead of a domain name');
+  if (f.not_https) add(10, 'Connection is not encrypted (no HTTPS)');
+  if (f.url_len > 75) add(10, 'Very long URL (' + f.url_len + ' characters)');
+  if (f.has_at) add(25, 'Contains "@" which can hide the real destination');
+  if (f.subdomains >= 3) add(15, 'Too many sub-domains (' + f.subdomains + ')');
+  if (f.hyphens >= 2) add(10, 'Many hyphens in the domain name');
+  if (f.susp_tld) add(20, 'Domain ends with a high-risk extension');
+  if (f.shortener) add(20, 'URL shortener hides the real destination');
+  if (f.punycode) add(25, 'Punycode domain (look-alike characters)');
+  if (f.kw_hits) add(Math.min(25, 8 * f.kw_hits), 'Sensitive keywords found in URL (' + f.kw_hits + ')');
+  if (f.brand_abuse) add(30, 'Looks like it imitates a well-known brand');
+  if (f.digits_ratio > .3) add(10, 'Domain has an unusual number of digits');
+  if (f.entropy > 3.8) add(10, 'Random-looking domain name');
+  if (f.has_port) add(10, 'Uses a non-standard port');
+  if (f.double_slash) add(5, 'Redirect-style double slash in path');
+  return { s: Math.max(0, Math.min(100, s)), r: r.length ? r : [{ points: 0, text: 'No common phishing patterns found' }] };
+}
+function mlProb(f) { let z = ML.b; ML.names.forEach((n, i) => { z += ML.coef[i] * ((f[n] - ML.mean[i]) / ML.scale[i]); }); return 1 / (1 + Math.exp(-z)); }
+function analyzeURL(raw) {
+  const { f, host, registered } = features(raw), rs = ruleScore(f, host);
+  let score = rs.s; const reasons = rs.r.slice(); let engine = 'rules';
+  if (host) { const pr = mlProb(f) * 100; score = Math.round(.6 * pr + .4 * rs.s); engine = 'ml+rules'; reasons.unshift({ points: 0, text: 'ML model confidence: ' + Math.round(pr) + '% phishing' }); }
+  if (f.shortener) { score = Math.max(score, 35); }
+  if (f.punycode) { score = Math.max(score, 55); }
+  score = Math.max(0, Math.min(100, score));
+  return { score, verdict: score >= 60 ? 'dangerous' : score >= 30 ? 'suspicious' : 'safe', reasons, engine, domain: registered };
+}
+function analyzeEmail(from, subject, body) {
+  const f = []; let score = 0; const add = (n, t) => { score += n; f.push({ points: n, text: t }); };
+  const t = (subject + ' ' + body).toLowerCase(), cnt = a => a.filter(w => t.includes(w)).length;
+  let n = cnt(['urgent', 'immediately', 'within 24 hours', 'act now', 'final notice', 'suspended', 'last warning', 'expires today', 'limited time']);
+  if (n) add(Math.min(25, 10 * n), 'Urgent or threatening language used (' + n + ' phrase' + (n > 1 ? 's' : '') + ')');
+  n = cnt(['password', 'otp', 'pin', 'cvv', 'card number', 'verify your account', 'confirm your identity', 'login details', 'bank details']);
+  if (n) add(Math.min(30, 12 * n), 'Asks for sensitive information');
+  if (/dear (customer|user|member|client|sir|madam)/i.test(body)) add(10, 'Generic greeting instead of your name');
+  if (/\b(won|winner|lottery|prize|reward|gift card|free)\b/i.test(t)) add(15, 'Too-good-to-be-true reward language');
+  if (/\.(exe|scr|zip|rar|js|vbs|html?)\b/i.test(t) || t.includes('attachment')) add(10, 'Mentions an attachment or risky file type');
+  const m = from.match(/@([a-z0-9.\-]+)/i);
+  if (m) {
+    const dom = m[1].toLowerCase();
+    if (/(gmail|yahoo|outlook|hotmail)\.com$/.test(dom) && /bank|paypal|support|admin|official|helpdesk|principal/i.test(from + subject)) add(20, 'Official-sounding sender using a free email service');
+    if (analyzeURL('https://' + dom).score >= 30) add(15, 'Sender domain looks suspicious: ' + dom);
+  } else if (from) add(10, 'Sender address is not a valid email');
+  const links = [...new Set(body.match(/https?:\/\/[^\s<>"')]+/gi) || [])].map(l => { const r = analyzeURL(l); return { url: l, score: r.score, verdict: r.verdict }; });
+  if (links.length) { const w = Math.max(...links.map(l => l.score)); if (w >= 30) add(Math.min(35, Math.floor(w / 2)), 'Contains ' + (w >= 60 ? 'a dangerous' : 'a suspicious') + ' link'); }
+  score = Math.max(0, Math.min(100, score));
+  return { score, verdict: score >= 60 ? 'dangerous' : score >= 30 ? 'suspicious' : 'safe', findings: f.length ? f : [{ points: 0, text: 'No typical phishing signals found. Stay careful anyway.' }], links };
+}
+
+/* ---------------- tiny chart helpers (pure SVG/CSS, work offline) ---------------- */
+function donut(vals, cols, labs) {
+  const tot = vals.reduce((a, b) => a + b, 0), C = 2 * Math.PI * 40; let off = 0;
+  let s = '<svg viewBox="0 0 100 100" class="donut"><circle cx="50" cy="50" r="40" fill="none" stroke="#0a1f2b" stroke-width="14"/>';
+  if (tot) vals.forEach((v, i) => { const l = v / tot * C; s += `<circle cx="50" cy="50" r="40" fill="none" stroke="${cols[i]}" stroke-width="14" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`; off += l; });
+  return s + `<text x="50" y="55" text-anchor="middle" fill="#e4f1f5" font-size="16" font-weight="700">${tot}</text></svg><div class="legend">` + labs.map((l, i) => `<span><i style="background:${cols[i]}"></i>${l} ${vals[i]}</span>`).join('') + '</div>';
+}
+function bars(labs, vals, col = 'var(--ice)', max, suffix = '') {
+  max = max || Math.max(1, ...vals); if (!labs.length) return '<p class="muted sm">No data yet.</p>';
+  return labs.map((l, i) => `<div class="hb"><span>${esc(l)}</span><div class="bar"><i style="width:${Math.min(100, vals[i] / max * 100)}%;background:${col}"></i></div><b>${vals[i]}${suffix}</b></div>`).join('');
+}
+function lineChart(vals, labs, col = '#5CE1E6', max = 100) {
+  if (!vals.length) return '<p class="muted sm">No data yet.</p>';
+  const W = 300, H = 120, pts = vals.map((v, i) => [vals.length === 1 ? W / 2 : 10 + i * (W - 20) / (vals.length - 1), H - 10 - (v / max) * (H - 24)]);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts.map(p => p.join(',')).join(' ')}"/>` +
+    pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${col}"/><text x="${p[0]}" y="${H - 1}" font-size="7" fill="#8DAEBB" text-anchor="middle">${esc(labs[i] || '')}</text>`).join('') + '</svg>';
+}
+function radarChart(labs, vals) {
+  const n = labs.length, cx = 110, cy = 100, R = 70, pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  let s = '<svg viewBox="0 0 220 200" style="width:100%;max-width:300px;display:block;margin:auto">';
+  [.33, .66, 1].forEach(k => s += `<polygon points="${labs.map((_, i) => pt(i, R * k).join(',')).join(' ')}" fill="none" stroke="#1C4153"/>`);
+  s += `<polygon points="${vals.map((v, i) => pt(i, R * v / 100).join(',')).join(' ')}" fill="rgba(154,140,255,.3)" stroke="#9A8CFF" stroke-width="2"/>`;
+  labs.forEach((l, i) => { const p = pt(i, R + 16); s += `<text x="${p[0]}" y="${p[1] + 3}" font-size="9" fill="#8DAEBB" text-anchor="middle">${esc(l)}</text>`; });
+  return s + '</svg>';
+}
+
+/* =====================================================================
+   UI helpers
+   ===================================================================== */
+const appEl = () => $('#app');
+function toast(icon, title, text) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span class="e">${icon}</span><div><b>${esc(title)}</b><div class="sm muted">${esc(text)}</div></div>`; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 5200); }
+function flushBadges() { PEND.splice(0).forEach((a, i) => setTimeout(() => toast(a.icon, 'Badge unlocked: ' + a.title, '+' + a.xp + ' XP'), i * 900)); }
+function commit() { save(); flushBadges(); }
+let FLASH = null; const flash = (m, t = 'ok') => { FLASH = [m, t]; };
+const takeFlash = () => { const f = FLASH; FLASH = null; return f ? `<div class="alert ${f[1] === 'ok' ? 'ok' : 'err'}">${esc(f[0])}</div>` : ''; };
+const badge = v => ({ safe: '<span class="badge ok">Safe</span>', suspicious: '<span class="badge warn">Suspicious</span>', dangerous: '<span class="badge bad">Dangerous</span>' }[v] || esc(v));
+const ring = (v, size, big, small, fixed) => `<div class="ring" data-v="${v}" ${fixed ? 'data-fixed="1"' : ''} style="--s:${size}px"><div><b>${big}</b><span>${small}</span></div></div>`;
+function animate() {
+  $$('.ring[data-v]').forEach(r => {
+    const v = +r.dataset.v; let n = 0;
+    r.style.setProperty('--col', r.dataset.col || (r.dataset.fixed ? 'var(--ice)' : v >= 70 ? 'var(--mint)' : v >= 40 ? 'var(--amber)' : 'var(--coral)'));
+    const st = () => { n = Math.min(v, n + Math.max(1, v / 35)); r.style.setProperty('--v', n); if (n < v) requestAnimationFrame(st); }; st();
+  });
+  $$('.bar i[data-w]').forEach(b => requestAnimationFrame(() => b.style.width = b.dataset.w + '%'));
+}
+function renderScan(box, r) {
+  const col = r.verdict === 'safe' ? 'var(--mint)' : r.verdict === 'suspicious' ? 'var(--amber)' : 'var(--coral)';
+  const label = { safe: 'Looks safe', suspicious: 'Be careful', dangerous: 'Likely phishing' }[r.verdict];
+  const adv = { safe: 'No strong phishing signals. Still, never enter passwords on a page you reached through a message.', suspicious: 'Several warning signs. Do not log in or download anything. Open the official site by typing it yourself.', dangerous: 'Do NOT open this link. If you received it in a message, report it using Incident Reporting.' }[r.verdict];
+  box.innerHTML = `<div class="rh"><div class="ring" data-v="${r.score}" data-col="${col}" style="--s:130px"><div><b>${r.score}</b><span>risk / 100</span></div></div>
+    <div style="flex:1;min-width:200px"><h2 style="color:${col}">${label}</h2><p class="muted">${adv}</p>
+    <p class="sm muted mt">Engine: <span class="badge info">${esc(r.engine)}</span> ${r.domain ? 'Domain: <code>' + esc(r.domain) + '</code>' : ''}</p></div></div>
+    <h4 class="mt mb">Why we think so</h4>${(r.reasons || r.findings).map(x => `<div class="reason"><b>${x.points ? '+' + x.points : 'ok'}</b><span>${esc(x.text)}</span></div>`).join('')}`;
+  box.classList.add('show'); animate();
+}
+function doScan(u, url, source) {
+  const r = analyzeURL(url);
+  DB.scans.push({ id: nid(), u: u.id, url: normUrl(url).slice(0, 1000), score: r.score, verdict: r.verdict, reasons: r.reasons, engine: r.engine, source, t: now() });
+  addXP(u.id, 5); const c = DB.scans.filter(s => s.u === u.id && s.source !== 'email').length;
+  grant(u.id, 'first_scan'); if (c >= 10) grant(u.id, 'link_hunter'); if (source === 'qr') grant(u.id, 'qr_guardian');
+  commit(); return r;
+}
+const scanTable = rows => rows.length ? `<div class="tw"><table><tr><th>URL</th><th>Risk</th><th>Verdict</th><th>When</th></tr>${rows.map(r => `<tr><td style="word-break:break-all">${esc(r.url.length > 70 ? r.url.slice(0, 70) + '…' : r.url)}</td><td>${r.score}</td><td>${badge(r.verdict)}</td><td class="muted">${ago(r.t)}</td></tr>`).join('')}</table></div>` : '<p class="muted">Nothing here yet.</p>';
+
+/* =====================================================================
+   Shell (sidebar, top bar, bottom nav)
+   ===================================================================== */
+const SNAV = [['dashboard', '🏠', 'Dashboard'], ['_', 'Protect'], ['phishing', '🛡️', 'AI Phishing Detector'], ['email', '✉️', 'Email Analyzer'], ['qr', '📷', 'QR Scanner'], ['assistant', '🤖', 'Cyber AI Assistant'], ['password', '🔑', 'Password Lab'],
+  ['_', 'Learn'], ['academy', '🎓', 'Cyber Academy'], ['simulator', '🎯', 'Attack Simulator'], ['quiz', '🧠', 'Quiz & Challenges'],
+  ['_', 'Progress'], ['incidents', '🚩', 'Incident Reporting'], ['achievements', '🏅', 'Achievements'], ['analytics', '📊', 'Security Analytics'], ['certificate', '📜', 'Certificate']];
+const ANAV = [['index', '📈', 'Dashboard'], ['students', '👥', 'Student Management'], ['scans', '🔗', 'URL Scan Reports'], ['incidents', '🚩', 'Incident Reports'], ['quizzes', '🧠', 'Quiz Management'], ['courses', '📚', 'Course Management'], ['analytics', '📊', 'Security Analytics'], ['settings', '⚙️', 'System Settings']];
+function shell(area, page, title, sub, body) {
+  const u = curUser(), adm = area === 'a', nav = adm ? ANAV : SNAV, lv = levelInfo(u.xp);
+  const items = nav.map(n => n[0] === '_' ? `<div class="grp">${n[1]}</div>` : `<a class="nv ${n[0] === page ? 'on' : ''}" href="#/${area}/${n[0]}"><span class="e">${n[1]}</span>${n[2]}</a>`).join('');
+  const bn = (adm ? [['index', '📈', 'Home'], ['students', '👥', 'Students'], ['scans', '🔗', 'Scans'], ['incidents', '🚩', 'Reports']] : [['dashboard', '🏠', 'Home'], ['phishing', '🛡️', 'Scan'], ['academy', '🎓', 'Learn'], ['quiz', '🧠', 'Quiz']])
+    .map(n => `<button data-go="#/${area}/${n[0]}" class="${n[0] === page ? 'on' : ''}"><span class="e">${n[1]}</span>${n[2]}</button>`).join('');
+  return `<div class="shell"><aside class="side" id="side"><div class="brand"><span class="lg">🛡️</span><div>${esc(DB.settings.site)}<small>${adm ? 'Admin console' : 'Student portal'}</small></div></div>${items}
+    <div class="grp">Account</div><a class="nv" data-act="logout"><span class="e">🚪</span>Log out (${esc(u.name.split(' ')[0])})</a></aside>
+    <main class="main"><div class="top"><div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+      <div class="who">${adm ? '' : `<div class="lv" style="text-align:right"><b style="font-family:var(--head)">Lv ${lv.level} · ${lv.name}</b><div class="bar" style="width:130px;margin-top:5px"><i data-w="${lv.pct}" style="width:0"></i></div></div>`}
+      <div class="avatar">${esc(u.name[0].toUpperCase())}</div></div></div>${takeFlash()}${body}</main></div>
+    <nav class="bnav">${bn}<button data-act="menu"><span class="e">☰</span>More</button></nav>`;
+}
+
+/* =====================================================================
+   Student views.  Each returns {title, sub, html, after}
+   ===================================================================== */
+const SV = {};
+SV.dashboard = u => {
+  const s = secScore(u.id), my = DB.scans.filter(x => x.u === u.id), badges = DB.ach.filter(a => a.u === u.id).length, qz = DB.attempts.filter(a => a.u === u.id).length;
+  const tips = ['Preview a link before you open it: long-press it, or look at the address bar after tapping.', 'No real bank asks for your OTP. Ever.', 'A padlock only means the connection is encrypted, not that the site is honest.', 'Use a different password for every account; a password manager makes it easy.', 'Got a "prize" message? If you did not enter, you did not win.', 'Check QR codes with the QR Scanner before opening what they link to.'];
+  const tiles = [['phishing', '🛡️', 'AI Phishing Detector', 'Scan any URL'], ['email', '✉️', 'Email Analyzer', 'Dissect suspicious mail'], ['qr', '📷', 'QR Scanner', 'Check before you open'], ['assistant', '🤖', 'Cyber AI Assistant', 'Ask security questions'], ['password', '🔑', 'Password Lab', 'Test and generate'], ['academy', '🎓', 'Cyber Academy', 'Courses and lessons'],
+    ['simulator', '🎯', 'Attack Simulator', 'Spot the scam'], ['incidents', '🚩', 'Incident Reporting', 'Report a threat'], ['quiz', '🧠', 'Quiz & Challenges', 'Test your skills'], ['achievements', '🏅', 'Achievements', 'Badges and XP'], ['analytics', '📊', 'Security Analytics', 'Your progress'], ['certificate', '📜', 'Certificate', 'Prove your skills']];
+  const lv = levelInfo(u.xp);
+  return { title: 'Dashboard', sub: 'Your cyber-safety command centre', html: `
+  <div class="grid gm mb"><div class="card" style="display:flex;gap:26px;align-items:center;flex-wrap:wrap">${ring(s.total, 160, s.total, 'Security Score')}
+    <div style="flex:1;min-width:220px"><h2>Hello, ${esc(u.name.split(' ')[0])}</h2><p class="muted" style="margin:6px 0 14px">${s.total >= 70 ? 'You are a hard target. Keep it up.' : s.total >= 40 ? 'Getting sharper. A few more lessons and simulations will lift your score.' : 'Start with the Academy or the Attack Simulator to build your score.'}</p>
+    ${[['learn', 'Learning'], ['quiz', 'Quiz accuracy'], ['sim', 'Simulator'], ['practice', 'Scanning practice']].map(([k, l]) => `<div class="sm" style="display:flex;justify-content:space-between"><span>${l}</span><span class="muted">${s[k]}%</span></div><div class="bar mb" style="margin-top:3px"><i data-w="${s[k]}" style="width:0"></i></div>`).join('')}</div></div>
+  <div class="card"><h3>💡 Tip of the day</h3><p>${tips[Math.floor(now() / 864e5) % tips.length]}</p><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="sm muted">Level ${lv.level} · ${lv.name}</div><div class="bar" style="margin:6px 0"><i data-w="${lv.pct}" style="width:0"></i></div><div class="sm muted">${u.xp} XP total</div></div></div>
+  <div class="grid g4 mb">${[['🔍', 'Links scanned', my.length], ['⚠️', 'Threats caught', my.filter(x => x.verdict !== 'safe').length], ['🧠', 'Quizzes taken', qz], ['🏅', 'Badges earned', badges]].map(c => `<div class="card stat"><div class="ic">${c[0]}</div><div><b>${c[2]}</b><span>${c[1]}</span></div></div>`).join('')}</div>
+  <h3 class="mb">Your toolkit</h3><div class="tiles mb">${tiles.map(t => `<a class="tile" href="#/s/${t[0]}"><span class="e">${t[1]}</span><b>${t[2]}</b><span class="d">${t[3]}</span></a>`).join('')}</div>
+  <div class="card"><h3>Recent scans</h3>${my.length ? scanTable(my.slice(-5).reverse()) : '<p class="muted">No scans yet. <a href="#/s/phishing">Check your first link</a> to earn the First Catch badge.</p>'}</div>` };
+};
+
+SV.phishing = u => ({ title: 'AI Phishing Detector', sub: 'ML + rule analysis with plain-English reasons', html: `
+  <div class="card"><label style="margin-top:0" for="u">Paste a link you received</label>
+  <div class="scanbox"><input id="u" placeholder="https://…" autocomplete="off" autocapitalize="off" inputmode="url"><button class="btn" id="go">🔎 Scan link</button></div>
+  <div class="chips"><span class="muted sm" style="align-self:center">Try:</span>${[['google.com', 'https://www.google.com'], ['fake PayPal', 'http://paypal-verify-482.xyz/login/auth.php'], ['IP-address bank', 'http://192.168.4.22/sbi/netbanking'], ['short link', 'bit.ly/3xYzAbC']].map(x => `<button class="chip" data-try="${esc(x[1])}">${x[0]}</button>`).join('')}</div>
+  <div class="loading" id="load">⚙️ Extracting URL features and running the model…<div class="scanline"></div></div><div class="result" id="res"></div></div>
+  <div class="card mt"><h3>Your recent scans</h3><div id="hist">${scanTable(DB.scans.filter(s => s.u === u.id && s.source !== 'email').slice(-8).reverse())}</div></div>
+  <div class="card mt"><h3>How it works</h3><p class="muted">The URL is converted into 19 numeric features (length, sub-domains, IP address, hyphens, risky extension, brand look-alike, entropy and more). A trained logistic-regression model gives a phishing probability, which is blended with transparent rules so every score comes with reasons you can learn from. Everything runs inside your browser - no link is sent anywhere.</p></div>`,
+  after() {
+    const go = () => { const v = $('#u').value.trim(); if (!v) return; $('#res').classList.remove('show'); $('#load').classList.add('show'); $('#go').disabled = true;
+      setTimeout(() => { const r = doScan(u, v, 'url'); $('#load').classList.remove('show'); $('#go').disabled = false; renderScan($('#res'), r); $('#hist').innerHTML = scanTable(DB.scans.filter(s => s.u === u.id && s.source !== 'email').slice(-8).reverse()); }, 650); };
+    $('#go').onclick = go; $('#u').onkeydown = e => e.key === 'Enter' && go();
+    $$('[data-try]').forEach(b => b.onclick = () => { $('#u').value = b.dataset.try; go(); });
+  } });
+
+SV.email = u => ({ title: 'Email Analyzer', sub: 'Paste a suspicious email and see its red flags', html: `
+  <div class="grid g2"><div class="card"><label style="margin-top:0" for="f">Sender address</label><input id="f" placeholder="support@secure-bank-alert.xyz" autocapitalize="off">
+  <label for="s">Subject</label><input id="s" placeholder="Urgent: verify your account"><label for="b">Email body</label><textarea id="b" style="min-height:200px" placeholder="Dear customer, your account will be suspended within 24 hours. Click http://…"></textarea>
+  <div class="row mt"><button class="btn" id="go">🔎 Analyze email</button><button class="btn ghost" id="demo">Load example</button></div></div>
+  <div class="card" id="out"><h3>What we look for</h3><ul class="muted" style="padding-left:18px;line-height:2"><li>Urgent or threatening wording</li><li>Requests for OTP, passwords or card details</li><li>Generic greetings like "Dear customer"</li><li>Prize and reward bait</li><li>Official-sounding names on free email services</li><li>Risky attachments</li><li>Every link inside the message, scored by the engine</li></ul></div></div>`,
+  after() {
+    $('#demo').onclick = () => { $('#f').value = 'helpdesk.sbi.support@gmail.com'; $('#s').value = 'URGENT: Your SBI account will be suspended'; $('#b').value = 'Dear customer,\nWe noticed unusual activity. Your account will be suspended within 24 hours. Verify your account now and confirm your OTP and card number:\nhttp://sbi-secure-kyc-update.top/login/verify\nThank you.'; };
+    $('#go').onclick = () => {
+      const body = $('#b').value.trim(); if (!body) { toast('⚠️', 'Empty email', 'Paste the email body first.'); return; }
+      const r = analyzeEmail($('#f').value.trim(), $('#s').value.trim(), body); const col = r.verdict === 'safe' ? 'var(--mint)' : r.verdict === 'suspicious' ? 'var(--amber)' : 'var(--coral)';
+      DB.emails.push({ id: nid(), u: u.id, subject: $('#s').value.slice(0, 200), score: r.score, verdict: r.verdict, t: now() });
+      r.links.forEach(l => DB.scans.push({ id: nid(), u: u.id, url: l.url.slice(0, 1000), score: l.score, verdict: l.verdict, reasons: [], engine: 'email', source: 'email', t: now() }));
+      addXP(u.id, 8); grant(u.id, 'mail_inspector'); commit();
+      $('#out').innerHTML = `<div class="rh"><div class="ring" data-v="${r.score}" data-col="${col}" style="--s:120px"><div><b>${r.score}</b><span>risk / 100</span></div></div><div><h2 style="color:${col}">${{ safe: 'Looks fine', suspicious: 'Suspicious email', dangerous: 'Likely phishing' }[r.verdict]}</h2><p class="muted sm">${r.verdict === 'safe' ? 'No strong signals, but verify unexpected requests.' : 'Do not open links or reply. Report it using Incident Reporting.'}</p></div></div>
+      <h4 class="mt mb">Findings</h4>${r.findings.map(x => `<div class="reason"><b>${x.points ? '+' + x.points : 'ok'}</b><span>${esc(x.text)}</span></div>`).join('')}
+      ${r.links.length ? '<h4 class="mt mb">Links found</h4>' + r.links.map(l => `<div class="reason"><b>${l.score}</b><span style="word-break:break-all">${esc(l.url)} ${badge(l.verdict)}</span></div>`).join('') : ''}`; animate();
+    };
+  } });
+
+SV.qr = u => ({ title: 'QR Scanner', sub: 'Check where a QR code leads before you open it', html: `
+  <div class="grid g2"><div class="card"><h3>Scan</h3><div class="row mb"><button class="btn" id="cam">📷 Start camera</button><label class="btn ghost" style="margin:0;cursor:pointer">🖼️ Upload QR image<input id="file" type="file" accept="image/*" hidden></label></div>
+  <div id="camBox" class="hide" style="border-radius:14px;overflow:hidden;border:2px solid var(--ice)"><video id="vid" playsinline muted style="width:100%;display:block"></video></div>
+  <p class="sm muted mt" id="support"></p><label for="txt">Or paste what the QR contains</label><div class="row"><input id="txt" placeholder="https://…" autocapitalize="off"><button class="btn ghost" id="manual">Check</button></div></div>
+  <div class="card"><h3>Decoded content</h3><p class="muted" id="raw" style="word-break:break-all">Waiting for a QR code…</p><div class="result" id="res"></div>
+  <div class="card flat mt"><b>⚠️ Quishing alert</b><p class="sm muted">Attackers stick fake QR codes on posters, parking meters and menus. Always check where a code leads before you log in or pay.</p></div></div></div>`,
+  after() {
+    const bd = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    $('#support').textContent = bd ? 'Tip: camera needs permission. If it is blocked, use the image upload or paste option.' : 'This browser cannot decode QR images. Use Chrome on Android, or paste the link below.';
+    let stream = null, run = false; const vid = $('#vid');
+    const check = d => { $('#raw').textContent = d;
+      if (!/^[a-z][a-z0-9+.\-]*:\/\//i.test(d) && !/^[\w.\-]+\.[a-z]{2,}/i.test(d)) { $('#res').innerHTML = '<p>This QR holds plain text, not a link.</p>'; $('#res').classList.add('show'); return; }
+      renderScan($('#res'), doScan(u, d, 'qr')); };
+    const stop = () => { run = false; stream && stream.getTracks().forEach(t => t.stop()); $('#camBox').classList.add('hide'); $('#cam').textContent = '📷 Start camera'; };
+    const tick = async () => { if (!run) return; try { const c = await bd.detect(vid); if (c.length) { stop(); check(c[0].rawValue); return; } } catch (e) { } requestAnimationFrame(tick); };
+    $('#cam').onclick = async () => {
+      if (run) return stop(); if (!bd) { toast('ℹ️', 'Not supported', 'Use image upload or paste the link.'); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); vid.srcObject = stream; await vid.play(); run = true; $('#camBox').classList.remove('hide'); $('#cam').textContent = '⏹ Stop camera'; tick(); }
+      catch (e) { toast('📷', 'Camera unavailable', 'Allow camera permission, or use the upload option.'); } };
+    $('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!bd) { toast('ℹ️', 'Not supported', 'Paste the link instead.'); return; }
+      try { const c = await bd.detect(await createImageBitmap(f)); c.length ? check(c[0].rawValue) : toast('❌', 'No QR found', 'Try a clearer picture.'); } catch (e) { toast('❌', 'Could not read image', 'Try another picture.'); } };
+    $('#manual').onclick = () => { const v = $('#txt').value.trim(); if (v) check(v); };
+  } });
+
+const KB = [
+  { k: ['phishing', 'fake email'], a: '<b>Phishing</b> is when an attacker pretends to be someone you trust (bank, college, delivery company) to steal passwords, OTPs or money. Check the sender domain, preview links, and never act under pressure. Paste any link into the <a href="#/s/phishing">AI Phishing Detector</a>.' },
+  { k: ['clicked', 'opened a link', 'opened the link', 'bad link'], a: 'Stay calm. <ol><li>Disconnect from Wi-Fi if a file downloaded.</li><li>Change the password of any account you typed it into, starting with email.</li><li>Turn on 2-factor authentication.</li><li>Tell the college IT desk and file an <a href="#/s/incidents">incident report</a>.</li></ol>' },
+  { k: ['password', 'passphrase'], a: 'Length beats complexity. Use 14+ characters or a passphrase of 4-5 random words, and a different one for every account. Try the <a href="#/s/password">Password Lab</a>.' },
+  { k: ['2fa', 'two factor', 'two-factor', 'mfa', 'authenticator'], a: '<b>2FA</b> adds a second proof after your password. Prefer an authenticator app over SMS, keep backup codes offline, and never share an OTP.' },
+  { k: ['otp', 'upi', 'bank', 'payment', 'pin'], a: 'Never share your OTP, PIN or CVV. To <i>receive</i> money on UPI you never enter a PIN. If someone claims to be from your bank, hang up and call the number printed on your card.' },
+  { k: ['qr', 'quishing'], a: 'Malicious QR codes (<b>quishing</b>) lead to fake login or payment pages. Check them with the <a href="#/s/qr">QR Scanner</a> first, and be suspicious of stickers placed over original codes.' },
+  { k: ['ransomware'], a: '<b>Ransomware</b> encrypts your files and demands payment. Defence: offline backups, updates, no cracked software and never open unexpected attachments.' },
+  { k: ['malware', 'virus', 'trojan', 'spyware', 'keylogger'], a: 'Malware is software built to harm or spy. Install apps only from official stores, keep your OS and antivirus updated, and avoid pirated software - the number one infection route for students.' },
+  { k: ['wifi', 'wi-fi', 'hotspot'], a: 'On public Wi-Fi avoid banking and logins, check for https, turn off auto-connect and use mobile data or a trusted VPN for anything sensitive.' },
+  { k: ['vpn'], a: 'A VPN encrypts traffic between you and the VPN server. It helps on public Wi-Fi but does not stop phishing or malware. Free VPNs often sell your data.' },
+  { k: ['social engineering', 'scam', 'fraud', 'lottery', 'prize'], a: 'Social engineering manipulates people, not computers. Common hooks: urgency, authority, fear and rewards. Use <b>S.T.O.P.</b> - Slow down, Think who benefits, Observe details, Prove it through another channel.' },
+  { k: ['internship', 'job offer', 'registration fee', 'scholarship'], a: 'A genuine internship or scholarship never asks you to pay a fee. Verify the company on its official website and use only official email domains.' },
+  { k: ['hacked', 'compromised'], a: 'If an account is hacked: change the password from a clean device, log out of all sessions, enable 2FA, check recovery details and forwarding rules, warn your contacts, then file an <a href="#/s/incidents">incident report</a>.' },
+  { k: ['https', 'padlock', 'ssl'], a: 'The padlock only means the connection is encrypted. Phishing sites can have it too. Always read the domain itself.' },
+  { k: ['social media', 'privacy', 'instagram', 'facebook', 'whatsapp'], a: 'Make profiles private, never post documents with your roll number or DOB, turn off location tags, and be careful with unknown friend requests.' },
+  { k: ['sextortion', 'blackmail', 'morphed'], a: 'Do not pay and do not panic. Stop replying, keep screenshots as evidence, block the account, tell a trusted adult and report on <b>cybercrime.gov.in</b> or call <b>1930</b> (India).' },
+  { k: ['antivirus', 'firewall'], a: 'Use the built-in Windows Security / Play Protect or a trusted antivirus, keep the firewall on and update regularly. Tools help, but habits matter more.' },
+  { k: ['certificate', 'badge', 'xp', 'score'], a: 'Your Security Score combines lessons, quiz accuracy, simulator results and scan practice. Reach the required score to unlock your <a href="#/s/certificate">certificate</a>.' },
+  { k: ['sql injection', 'xss', 'owasp'], a: '<b>SQL injection</b> sneaks database commands into inputs; <b>XSS</b> injects scripts into pages. Developers prevent them with prepared statements, input validation and output escaping.' },
+  { k: ['hello', 'hi ', 'hey', 'namaste'], a: 'Hi! I am Aegis, your cyber-safety guide. Ask me about phishing, passwords, scams, malware, Wi-Fi or what to do after an attack.' },
+  { k: ['thank'], a: 'Anytime. Stay curious and stay safe!' },
+];
+SV.assistant = u => ({ title: 'Cyber AI Assistant', sub: 'Ask anything about staying safe online', html: `
+  <div class="card"><div class="chat" id="chat" aria-live="polite"></div><div class="chips">${['What is phishing?', 'I clicked a bad link', 'How do I make a strong password?', 'Is public Wi-Fi safe?', 'Someone asked for my OTP', 'What is ransomware?', 'Fake internship fee'].map(c => `<button class="chip">${c}</button>`).join('')}</div>
+  <div class="row nw"><input id="q" placeholder="Ask a security question…" autocomplete="off" aria-label="Your question"><button class="btn" id="send">➤</button></div></div>`,
+  after() {
+    const box = $('#chat'); let asked = 0;
+    const say = (h, me) => { const d = document.createElement('div'); d.className = 'msg ' + (me ? 'me' : 'bot'); d.innerHTML = h; box.appendChild(d); box.scrollTop = box.scrollHeight; return d; };
+    const reply = q => { const t = ' ' + q.toLowerCase() + ' '; let best = null, bs = 0; KB.forEach(e => { let s = 0; e.k.forEach(k => { if (t.includes(k)) s += k.length; }); if (s > bs) { bs = s; best = e; } });
+      if (!best && /(https?:\/\/\S+|\b[\w-]+(\.[\w-]+)+\/\S*)/i.test(q)) return 'That looks like a link. Paste it into the <a href="#/s/phishing">AI Phishing Detector</a> and I will explain every warning sign.';
+      return best ? best.a : 'I do not have a ready answer for that yet. Try asking about phishing, passwords, 2FA, OTP fraud, QR codes, malware, Wi-Fi, scams or "what if I clicked a bad link".'; };
+    const ask = q => { q = q.trim(); if (!q) return; say(esc(q), true); const ty = say('…'); setTimeout(() => { ty.innerHTML = reply(q); box.scrollTop = box.scrollHeight; if (++asked >= 5) { grant(u.id, 'chatty'); commit(); } }, 550); };
+    $('#send').onclick = () => { ask($('#q').value); $('#q').value = ''; }; $('#q').onkeydown = e => e.key === 'Enter' && $('#send').click();
+    $$('.chip').forEach(c => c.onclick = () => ask(c.textContent));
+    say('Hi, I am <b>Aegis</b>, your cyber-safety guide. What would you like to know?');
+  } });
+
+SV.password = u => ({ title: 'Password Lab', sub: 'Everything here runs on your device - nothing is sent or saved', html: `
+  <div class="grid g2"><div class="card"><h3>Strength tester</h3><div class="row nw"><input id="pw" type="password" placeholder="Type a password to test" autocomplete="off" autocapitalize="off"><button class="btn ghost" id="show" type="button">👁</button></div>
+  <div class="bar mt" style="height:12px"><i id="meter" style="width:0"></i></div><div class="row mt" style="justify-content:space-between"><b id="lbl" style="font-family:var(--head);font-size:1.3rem">Type to test</b><span class="muted sm" id="bits"></span></div>
+  <div class="card flat mt"><span class="muted sm">Estimated time to crack (offline attack, 10 billion guesses per second)</span><div style="font-family:var(--head);font-size:1.5rem;color:var(--amber)" id="ct">-</div></div><div class="mt" id="notes"></div></div>
+  <div class="card"><h3>Generator</h3><label style="margin-top:0" for="len">Length: <span id="lenv">16</span></label><input id="len" type="range" min="10" max="32" value="16" style="padding:0;min-height:30px">
+  <div class="row mt sm"><label style="margin:0"><input type="checkbox" id="up" checked> A-Z</label><label style="margin:0"><input type="checkbox" id="num" checked> 0-9</label><label style="margin:0"><input type="checkbox" id="sym" checked> Symbols</label></div>
+  <div class="row mt"><button class="btn" id="g1">Random password</button><button class="btn ghost" id="g2">Passphrase</button></div>
+  <div class="card flat mt" style="font-family:monospace;font-size:1.1rem;word-break:break-all;min-height:62px;display:flex;align-items:center" id="out">-</div>
+  <div class="row mt"><button class="btn ghost sm" id="use">Test this one</button><button class="btn ghost sm" id="copy">📋 Copy</button></div><p class="sm muted mt">Generated with your browser's secure random generator. Never reuse a password between accounts.</p></div></div>`,
+  after() {
+    const COMMON = ['password', '123456', '12345678', 'qwerty', 'abc123', 'letmein', 'iloveyou', 'admin', 'welcome', 'monkey', 'dragon', 'football', 'india123', 'password1', 'qwerty123', '111111', 'sunshine', 'princess', 'login', 'passw0rd'];
+    const WORDS = 'orbit lemon drift canal maple ember quartz falcon river pixel velvet harbor cobalt meadow lantern summit pebble thunder jasmine anchor saffron comet willow garnet breeze tundra marble spruce nectar cipher'.split(' ');
+    let done = false;
+    const analyse = p => { let pool = 0; if (/[a-z]/.test(p)) pool += 26; if (/[A-Z]/.test(p)) pool += 26; if (/\d/.test(p)) pool += 10; if (/[^A-Za-z0-9]/.test(p)) pool += 33;
+      let bits = p.length * Math.log2(pool || 1); const low = p.toLowerCase(), notes = [];
+      if (COMMON.some(c => low.includes(c))) { bits = Math.min(bits, 20); notes.push('Contains a very common password pattern'); }
+      if (/(.)\1{2,}/.test(p)) { bits *= .8; notes.push('Repeated characters'); } if (/(0123|1234|2345|abcd|qwer|asdf)/i.test(p)) { bits *= .75; notes.push('Keyboard or number sequence'); }
+      if (/^\d+$/.test(p)) notes.push('Only digits'); if (/(19|20)\d\d/.test(p)) { bits -= 6; notes.push('Looks like it contains a year'); } return { bits: Math.max(0, bits), notes }; };
+    const crack = b => { const s = Math.pow(2, b) / 2 / 1e10; if (s < 1) return 'instantly'; if (s < 60) return Math.round(s) + ' seconds'; if (s < 3600) return Math.round(s / 60) + ' minutes'; if (s < 86400) return Math.round(s / 3600) + ' hours'; if (s < 31536000) return Math.round(s / 86400) + ' days';
+      const y = s / 31536000; if (y < 1e3) return Math.round(y) + ' years'; if (y < 1e6) return Math.round(y / 1e3) + ' thousand years'; if (y < 1e9) return Math.round(y / 1e6) + ' million years'; return 'billions of years'; };
+    const update = () => { const p = $('#pw').value; if (!p) { $('#meter').style.width = '0'; $('#lbl').textContent = 'Type to test'; $('#lbl').style.color = ''; $('#ct').textContent = '-'; $('#notes').innerHTML = ''; $('#bits').textContent = ''; return; }
+      const a = analyse(p), pct = Math.min(100, a.bits / 80 * 100), lv = a.bits < 28 ? ['Very weak', 'var(--coral)'] : a.bits < 40 ? ['Weak', 'var(--coral)'] : a.bits < 60 ? ['Fair', 'var(--amber)'] : a.bits < 80 ? ['Strong', 'var(--mint)'] : ['Excellent', 'var(--mint)'];
+      $('#meter').style.width = pct + '%'; $('#meter').style.background = lv[1]; $('#lbl').textContent = lv[0]; $('#lbl').style.color = lv[1]; $('#ct').textContent = crack(a.bits); $('#bits').textContent = Math.round(a.bits) + ' bits';
+      const ck = [[p.length >= 12, '12+ characters'], [/[a-z]/.test(p) && /[A-Z]/.test(p), 'Upper and lower case'], [/\d/.test(p), 'A number'], [/[^A-Za-z0-9]/.test(p), 'A symbol'], [!COMMON.some(c => p.toLowerCase().includes(c)), 'Not a common password']];
+      $('#notes').innerHTML = ck.map(c => `<div class="reason"><b style="color:${c[0] ? 'var(--mint)' : 'var(--coral)'}">${c[0] ? '✔' : '✖'}</b><span>${c[1]}</span></div>`).join('') + a.notes.map(n => `<div class="reason"><b>!</b><span>${n}</span></div>`).join('');
+      if (lv[0] === 'Excellent' && !done) { done = true; grant(u.id, 'vault_keeper'); commit(); } };
+    const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+    $('#pw').oninput = update; $('#show').onclick = () => { const i = $('#pw'); i.type = i.type === 'password' ? 'text' : 'password'; };
+    $('#len').oninput = () => $('#lenv').textContent = $('#len').value;
+    $('#g1').onclick = () => { const set = 'abcdefghijkmnopqrstuvwxyz' + ($('#up').checked ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '') + ($('#num').checked ? '23456789' : '') + ($('#sym').checked ? '!@#$%^&*-_?' : ''); $('#out').textContent = Array.from({ length: +$('#len').value }, () => set[rnd(set.length)]).join(''); };
+    $('#g2').onclick = () => { $('#out').textContent = [0, 1, 2, 3].map(() => WORDS[rnd(WORDS.length)]).join('-') + '-' + (10 + rnd(90)); };
+    $('#use').onclick = () => { const t = $('#out').textContent; if (t !== '-') { $('#pw').value = t; $('#pw').type = 'text'; update(); } };
+    $('#copy').onclick = () => { navigator.clipboard?.writeText($('#out').textContent).then(() => toast('📋', 'Copied', 'Paste it into your password manager.')).catch(() => { }); };
+  } });
+
+SV.academy = (u, a, b) => {
+  const cid = +a, isDone = l => DB.progress.some(p => p.u === u.id && p.l === l.id);
+  if (!cid) {
+    return { title: 'Cyber Academy', sub: 'Short courses that build real defensive habits', html: `<div class="grid g2">${DB.courses.map(c => {
+      const ls = DB.lessons.filter(l => l.c === c.id), dn = ls.filter(isDone).length, pct = ls.length ? Math.round(dn / ls.length * 100) : 0;
+      return `<a class="tile" href="#/s/academy/${c.id}" style="padding:22px"><span class="e" style="font-size:2rem">${c.icon}</span><b style="font-size:1.12rem">${esc(c.title)}</b><span class="d">${esc(c.desc)}</span>
+      <div class="row nw mt" style="justify-content:space-between"><span class="badge info">${esc(c.level)}</span><span class="sm muted">${dn}/${ls.length} lessons</span></div><div class="bar" style="margin-top:8px"><i data-w="${pct}" style="width:0"></i></div></a>`; }).join('')}</div>` };
+  }
+  const c = DB.courses.find(c => c.id === cid); if (!c) return { redirect: '#/s/academy' };
+  const ls = DB.lessons.filter(l => l.c === cid).sort((x, y) => x.o - y.o), cur = ls.find(l => l.id === +b) || ls.find(l => !isDone(l)) || ls[0];
+  return { title: 'Cyber Academy', sub: c.title, html: `<p class="mb"><a href="#/s/academy">← All courses</a></p><div class="grid" style="grid-template-columns:minmax(0,280px) 1fr">
+    <div class="card"><h3>${esc(c.title)}</h3>${ls.map(l => `<a class="nv" style="${cur && cur.id === l.id ? 'background:var(--panel2);color:var(--ice)' : ''}" href="#/s/academy/${cid}/${l.id}"><span class="e">${isDone(l) ? '✅' : '⚪'}</span>${esc(l.title)}</a>`).join('')}</div>
+    <div class="card">${cur ? `<h2 class="mb">${esc(cur.title)}</h2><div class="lesson">${cur.html}</div><button class="btn mt" data-act="lesson" data-l="${cur.id}">${isDone(cur) ? 'Next lesson' : 'Mark complete (+10 XP)'} →</button>` : '<p class="muted">This course has no lessons yet.</p>'}</div></div>
+    <style>@media(max-width:800px){.main .grid[style*="280px"]{grid-template-columns:1fr!important}}</style>` };
+};
+
+const SIM = [
+  { id: 'bank_sms', title: 'SMS from your bank', phish: true, view: H => `<div class="b2"><span>Messages</span><span>10:42</span></div><div class="bd"><p style="color:#667">From: ${H('VM-HDFCBK-X')}</p><div class="sms">${H('Dear customer, your KYC expires today.')} Update now to avoid account block: ${H('http://hdfc-kyc-update.top/verify')}</div></div>`, why: 'Urgency ("expires today"), a generic greeting and a .top domain that is not hdfcbank.com. Banks never ask for KYC through links in SMS.' },
+  { id: 'otp_sms', title: 'OTP message', phish: false, view: H => `<div class="b2"><span>Messages</span><span>14:05</span></div><div class="bd"><p style="color:#667">From: AD-HDFCBK</p><div class="sms">482913 is your OTP for Rs. 1,200 at Amazon. Do not share it with anyone, including bank staff. If not you, call the number on your card.</div></div>`, why: 'Legitimate. It only delivers a code you just requested, has no link and warns you not to share it. The danger comes when someone ASKS you for this code.' },
+  { id: 'netflix', title: 'Payment failed email', phish: true, view: H => `<div class="b2"><span>Inbox</span><span>From: ${H('Netflix Billing &lt;support@netflix-billing-help.top&gt;')}</span></div><div class="bd"><p><b>${H('Your account will be suspended within 24 hours')}</b></p><p>${H('Dear user')}, we could not process your last payment. Update your card details to keep watching.</p><p><span class="fb">${H('Update payment')}</span></p></div>`, why: 'Sender domain netflix-billing-help.top is not Netflix. Threat of suspension, a generic greeting and a request for card details are classic red flags.' },
+  { id: 'internship', title: 'WhatsApp internship offer', phish: true, view: H => `<div class="b2"><span>WhatsApp</span><span>+44 7•• •••• 31</span></div><div class="bd"><div class="sms">Congratulations! ${H('You are selected for a Google internship (Rs. 40,000/month) without interview.')} To confirm your seat, pay a ${H('refundable registration fee of Rs. 1,499')} on UPI within ${H('2 hours')}.</div></div>`, why: 'No interview, huge pay, an unusual foreign number, a payment demand and a 2-hour deadline. Real internships never charge candidates.' },
+  { id: 'insta', title: 'Login page', phish: true, view: H => `<div class="b2"><span>${H('https://instagram.com.login-verify.xyz/accounts/login')}</span><span>🔒</span></div><div class="bd" style="text-align:center"><h2 style="font-family:cursive">Instagram</h2><p>Your account violated copyright. ${H('Log in to appeal within 12 hours.')}</p><p>Username: ____________<br>Password: ____________</p><p><span class="fb">Log in</span></p></div>`, why: 'The real domain is login-verify.xyz - "instagram.com" is just a sub-domain trick. The padlock only means encryption. The page uses pressure to make you type credentials.' },
+  { id: 'amazon', title: 'Order shipped email', phish: false, view: H => `<div class="b2"><span>Inbox</span><span>From: shipment-tracking@amazon.in</span></div><div class="bd"><p>Hello Ayaan,</p><p>Your order #402-1938475-22 of "USB-C Cable" has shipped and will arrive on Friday.</p><p>Track it in <b>Your Orders</b> inside the Amazon app or at amazon.in.</p></div>`, why: 'Legitimate. Correct sender domain, uses your name, no pressure, and tells you to open the official app/site instead of pushing a link or asking for details.' },
+  { id: 'upi', title: 'UPI collect request', phish: true, view: H => `<div class="b2"><span>UPI app</span><span>Now</span></div><div class="bd"><p><b>${H('Rahul (OLX buyer) wants to send you Rs. 5,000')}</b></p><p>${H('Enter your UPI PIN to receive the money')}.</p><p><span class="fb">Accept</span></p></div>`, why: 'You never enter a PIN to RECEIVE money. A PIN request means money is leaving your account.' },
+  { id: 'principal', title: 'Email from the "Principal"', phish: true, view: H => `<div class="b2"><span>Inbox</span><span>From: ${H('Principal Office &lt;principal.office@gmail.com&gt;')}</span></div><div class="bd"><p>Hi, I am in a meeting and cannot talk. ${H('I need 5 Amazon gift cards of Rs. 2,000 urgently')} for a guest. ${H('Do not call me')}, just send the codes here.</p></div>`, why: 'Business-email-compromise. A free Gmail address, urgency, secrecy ("do not call") and an unusual gift card request. Verify through the official college number.' },
+];
+SV.simulator = u => ({ title: 'Attack Simulator', sub: 'Real-looking messages. Tap suspicious details, then decide.', html: `<div class="card" id="game"><div class="row nw" style="justify-content:space-between"><h3 id="ttl"></h3><span class="badge info" id="cnt"></span></div>
+  <div class="mock" id="mock"></div><p class="sm muted mt" id="fl"></p>
+  <div class="row mt" id="ctl"><button class="btn danger" id="bp">🚨 It's phishing</button><button class="btn mint" id="bl">✅ It's legitimate</button></div><div class="result show hide" id="fb"></div></div>`,
+  after() {
+    const H = t => `<span class="hot">${t}</span>`; const order = SIM.map((_, k) => k).sort(() => Math.random() - .5); let i = 0, correct = 0, answered = false, flags = 0;
+    const show = () => { answered = false; flags = 0; const s = SIM[order[i]]; $('#cnt').textContent = (i + 1) + ' / ' + SIM.length; $('#ttl').textContent = s.title; $('#mock').innerHTML = s.view(H); $('#fb').classList.add('hide'); $('#ctl').classList.remove('hide');
+      $$('.hot').forEach(h => h.onclick = () => { if (answered || h.classList.contains('found')) return; h.classList.add('found'); flags++; $('#fl').textContent = flags + ' suspicious detail' + (flags === 1 ? '' : 's') + ' marked'; }); $('#fl').textContent = 'Tap anything that looks suspicious'; };
+    const answer = isP => { if (answered) return; answered = true; const s = SIM[order[i]], ok = isP === s.phish; if (ok) correct++;
+      $$('.hot').forEach(h => { if (s.phish) h.classList.add('found'); }); $('#ctl').classList.add('hide');
+      DB.sims.push({ id: nid(), u: u.id, scenario: s.id, ok, t: now() }); addXP(u.id, ok ? 10 : 2); if (DB.sims.filter(x => x.u === u.id && x.ok).length >= 5) grant(u.id, 'phish_spotter'); commit();
+      const fb = $('#fb'); fb.innerHTML = `<h3 style="color:${ok ? 'var(--mint)' : 'var(--coral)'}">${ok ? 'Correct' : 'Not quite'} - this was ${s.phish ? 'PHISHING' : 'LEGITIMATE'}</h3><p class="muted mt">${s.why}</p><button class="btn mt" id="nx">${i + 1 < SIM.length ? 'Next scenario' : 'See results'}</button>`; fb.classList.remove('hide');
+      $('#nx').onclick = () => { i++; i < SIM.length ? show() : finish(); }; };
+    const finish = () => { const p = Math.round(correct / SIM.length * 100); $('#game').innerHTML = `<div class="center">${ring(p, 160, correct + '/' + SIM.length, 'spotted', true).replace('class="ring"', 'class="ring" style="margin:auto"')}<h2 class="mt">${correct >= 7 ? 'Elite scam spotter' : correct >= 5 ? 'Good instincts' : 'Keep practising'}</h2><p class="muted mb">Review the Academy lessons on phishing and social engineering, then try again.</p><a class="btn" href="#/s/simulator" data-act="again">Play again</a> <a class="btn ghost" href="#/s/academy">Open Academy</a></div>`; animate(); };
+    $('#bp').onclick = () => answer(true); $('#bl').onclick = () => answer(false); show();
+  } });
+
+const INC_TYPES = ['Phishing email', 'Suspicious link / website', 'Scam call or SMS', 'Malware / virus', 'Account hacked', 'Online fraud / payment', 'Cyberbullying / harassment', 'Other'];
+const SEV = { low: 'info', medium: 'warn', high: 'bad', critical: 'bad' }, STS = { open: 'warn', investigating: 'info', resolved: 'ok', rejected: 'bad' };
+SV.incidents = u => { const mine = DB.incidents.filter(i => i.u === u.id).reverse(); return { title: 'Incident Reporting', sub: 'Saw something suspicious? Tell us. Every report protects someone else.', html: `
+  <div class="grid g2"><div class="card"><h3>New report</h3><form data-form="incident"><label style="margin-top:0">What happened?</label><select name="type">${INC_TYPES.map(t => `<option>${t}</option>`).join('')}</select>
+  <label>Severity</label><select name="severity"><option value="low">Low - nothing lost</option><option value="medium" selected>Medium - clicked or replied</option><option value="high">High - shared credentials</option><option value="critical">Critical - money lost / device infected</option></select>
+  <label>Short title</label><input name="title" required maxlength="190" placeholder="e.g. Fake scholarship SMS"><label>Describe it</label><textarea name="description" required placeholder="What did you receive or see? What did you do?"></textarea>
+  <label>Link or phone number (optional)</label><input name="evidence" maxlength="490"><button class="btn mt full">🚩 Submit report</button></form></div>
+  <div class="card"><h3>Your reports</h3>${mine.length ? '' : '<p class="muted">No reports yet.</p>'}${mine.map(m => `<div class="card flat mb"><div class="row nw" style="justify-content:space-between"><b>${esc(m.title)}</b><span class="badge ${STS[m.status]}">${m.status}</span></div>
+  <div class="sm muted mt">${esc(m.type)} · <span class="badge ${SEV[m.severity]}">${m.severity}</span> · ${ago(m.t)}</div>${m.note ? `<p class="sm mt">💬 <b>Admin:</b> ${esc(m.note)}</p>` : ''}</div>`).join('')}
+  <div class="card flat"><b>Serious crime?</b><p class="sm muted">In India report financial fraud immediately on <b>1930</b> or at <b>cybercrime.gov.in</b>.</p></div></div></div>` }; };
+
+const QCATS = { mixed: ['Mixed challenge', '🔀'], phishing: ['Phishing', '✉️'], passwords: ['Passwords & 2FA', '🔑'], malware: ['Malware', '🐛'], social: ['Social engineering', '🎭'], privacy: ['Privacy & Wi-Fi', '🕶️'] };
+SV.quiz = (u, a) => {
+  if (!(a && QCATS[a])) {
+    const best = {}; DB.attempts.filter(x => x.u === u.id).forEach(x => { const p = Math.round(x.score / x.total * 100); const b = best[x.cat] || { b: 0, n: 0 }; b.b = Math.max(b.b, p); b.n++; best[x.cat] = b; });
+    const board = DB.users.filter(x => x.role === 'student').map(x => { const at = DB.attempts.filter(y => y.u === x.id); return at.length ? { name: x.name, b: Math.max(...at.map(y => Math.round(y.score / y.total * 100))), n: at.length } : null; }).filter(Boolean).sort((p, q) => q.b - p.b || q.n - p.n).slice(0, 5);
+    return { title: 'Quiz & Challenges', sub: 'Beat the clock, build a streak, climb the leaderboard', html: `<div class="grid gm"><div class="tiles">${Object.entries(QCATS).map(([k, c]) => `<a class="tile" href="#/s/quiz/${k}"><span class="e">${c[1]}</span><b>${c[0]}</b><span class="d">${best[k] ? 'Best ' + best[k].b + '% · ' + best[k].n + ' attempts' : DB.settings.quizQ + ' questions · ' + DB.settings.quizSecs + 's each'}</span></a>`).join('')}</div>
+    <div class="card"><h3>🏆 Leaderboard</h3>${board.length ? '' : '<p class="muted">Be the first on the board.</p>'}${board.map((b, n) => `<div class="reason"><b>${n + 1}</b><span>${esc(b.name)}</span><span class="muted" style="margin-left:auto">${b.b}%</span></div>`).join('')}</div></div>` };
+  }
+  const pool = (a === 'mixed' ? DB.questions : DB.questions.filter(q => q.cat === a)).slice().sort(() => Math.random() - .5).slice(0, +DB.settings.quizQ), SECS = +DB.settings.quizSecs;
+  return { title: 'Quiz & Challenges', sub: QCATS[a][0], html: `<div class="card" id="play"><div class="row nw" style="justify-content:space-between"><span class="badge info" id="prog"></span><span class="sm muted">Score <b id="sc">0</b> · Streak <b id="st">0</b> 🔥</span></div>
+  <div class="timer mt"><i id="tbar"></i></div><h2 id="qt" style="margin:20px 0"></h2><div id="opts"></div><p class="sm muted" id="ex" style="min-height:22px"></p><button class="btn mt hide" id="nx"></button></div>`,
+  after() {
+    if (!pool.length) { $('#play').innerHTML = '<p class="muted">No questions in this category yet.</p>'; return; }
+    let i = 0, score = 0, streak = 0, best = 0, tm;
+    const load = () => { const q = pool[i]; $('#prog').textContent = 'Question ' + (i + 1) + ' of ' + pool.length; $('#qt').textContent = q.q; $('#nx').classList.add('hide'); $('#ex').textContent = '';
+      $('#opts').innerHTML = q.o.map((o, k) => `<button class="opt" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join(''); $$('.opt').forEach(b => b.onclick = () => pick(+b.dataset.k));
+      const bar = $('#tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width ' + SECS + 's linear'; bar.style.width = '0%'; clearTimeout(tm); tm = setTimeout(() => pick(-1), SECS * 1000); };
+    const pick = k => { clearTimeout(tm); const q = pool[i], bs = $$('.opt'); if (bs.some(b => b.disabled)) return; bs.forEach(b => b.disabled = true); $('#tbar').style.transition = 'none'; bs[q.a].classList.add('right');
+      if (k === q.a) { score++; streak++; best = Math.max(best, streak); } else { streak = 0; if (k >= 0) bs[k].classList.add('wrong'); }
+      $('#sc').textContent = score; $('#st').textContent = streak; $('#ex').textContent = (k === -1 ? "Time's up. " : '') + (q.x || ''); $('#nx').textContent = i + 1 < pool.length ? 'Next' : 'Finish'; $('#nx').classList.remove('hide'); };
+    $('#nx').onclick = () => { i++; if (i < pool.length) return load();
+      DB.attempts.push({ id: nid(), u: u.id, cat: a, score, total: pool.length, streak: best, t: now() }); addXP(u.id, score * 5); grant(u.id, 'quiz_rookie'); if (score / pool.length >= .9) grant(u.id, 'quiz_master'); commit();
+      const p = Math.round(score / pool.length * 100); $('#play').innerHTML = `<div class="center">${ring(p, 160, p + '%', score + '/' + pool.length + ' correct', true).replace('class="ring"', 'class="ring" style="margin:auto"')}<h2 class="mt">${p >= 90 ? 'Outstanding!' : p >= 60 ? 'Nice work' : 'Keep learning'}</h2><p class="muted mb">+${score * 5} XP · best streak ${best}</p><a class="btn" href="#/s/quiz">More quizzes</a></div>`; animate(); };
+    load();
+  } };
+};
+
+SV.achievements = u => {
+  const lv = levelInfo(u.xp), got = DB.ach.filter(a => a.u === u.id), list = ACH.map(a => ({ ...a, e: got.find(g => g.code === a.code) })).sort((x, y) => (y.e ? 1 : 0) - (x.e ? 1 : 0));
+  return { title: 'Achievements', sub: 'Badges you have earned and the ones still waiting', html: `
+  <div class="card mb" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">${ring(Math.round(got.length / ACH.length * 100), 120, got.length + '/' + ACH.length, 'badges', true)}
+  <div style="flex:1;min-width:200px"><h2>Level ${lv.level} · ${lv.name}</h2><p class="muted">${u.xp} XP total. ${lv.need - lv.into} XP to the next level.</p><div class="bar mt"><i data-w="${lv.pct}" style="width:0"></i></div></div></div>
+  <div class="grid g4">${list.map(a => `<div class="card ach ${a.e ? 'on' : ''}"><span class="e">${a.icon}</span><b>${a.title}</b><p class="sm muted">${a.desc}</p><span class="badge ${a.e ? 'ok' : 'info'}">${a.e ? 'Earned ' + new Date(a.e.t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '+' + a.xp + ' XP'}</span></div>`).join('')}</div>` };
+};
+
+SV.analytics = u => {
+  const s = secScore(u.id), mine = DB.scans.filter(x => x.u === u.id), ver = ['safe', 'suspicious', 'dangerous'].map(v => mine.filter(x => x.verdict === v).length);
+  const at = DB.attempts.filter(x => x.u === u.id).slice(-10), cats = { phishing: 'Phishing', passwords: 'Passwords', malware: 'Malware', social: 'Social eng.', privacy: 'Privacy' };
+  const radar = Object.keys(cats).map(k => { const a = DB.attempts.filter(x => x.u === u.id && x.cat === k); return a.length ? Math.round(a.reduce((t, x) => t + x.score / x.total * 100, 0) / a.length) : 0; });
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; }), wk = days.map(d => mine.filter(x => new Date(x.t).toDateString() === d.toDateString()).length);
+  const sims = DB.sims.filter(x => x.u === u.id), ok = sims.filter(x => x.ok).length, weak = Math.min(...radar), wi = radar.indexOf(weak);
+  return { title: 'Security Analytics', sub: 'Where you are strong and where to practise next', html: `
+  <div class="grid g4 mb">${[['🛡️', 'Security score', s.total], ['🎓', 'Learning', s.learn + '%'], ['🧠', 'Quiz accuracy', s.quiz + '%'], ['🎯', 'Simulator', s.sim + '%']].map(c => `<div class="card stat"><div class="ic">${c[0]}</div><div><b>${c[2]}</b><span>${c[1]}</span></div></div>`).join('')}</div>
+  ${radar.some(Boolean) ? `<div class="alert ok">Suggestion: your weakest topic is <b>${Object.values(cats)[wi]}</b>. Try the <a href="#/s/quiz/${Object.keys(cats)[wi]}">quiz on it</a> or revisit the Academy.</div>` : ''}
+  <div class="grid g3"><div class="card"><h3>Link verdicts</h3>${donut(ver, ['#40D99B', '#FFB547', '#FF5D73'], ['Safe', 'Suspicious', 'Dangerous'])}</div>
+  <div class="card"><h3>Quiz progress</h3>${lineChart(at.map(x => Math.round(x.score / x.total * 100)), at.map(x => new Date(x.t).getDate() + '/' + (new Date(x.t).getMonth() + 1)))}</div>
+  <div class="card"><h3>Skill radar</h3>${radarChart(Object.values(cats), radar)}</div>
+  <div class="card"><h3>Scans this week</h3>${bars(days.map(d => d.toLocaleDateString('en-GB', { weekday: 'short' })), wk)}</div>
+  <div class="card"><h3>Simulator accuracy</h3>${donut([ok, sims.length - ok], ['#40D99B', '#FF5D73'], ['Correct', 'Missed'])}</div></div>` };
+};
+
+SV.certificate = u => {
+  const s = secScore(u.id), min = +DB.settings.certMin, quizzes = DB.attempts.filter(a => a.u === u.id).length, ok = s.total >= min && quizzes >= 1, cert = DB.certs.find(c => c.u === u.id);
+  if (cert) return { title: 'Certificate', sub: 'Proof that you can defend yourself online', html: `<div class="row noprint mb" style="justify-content:flex-end"><button class="btn" data-act="print">🖨️ Print / Save as PDF</button></div>
+    <div class="cert"><div style="letter-spacing:.3em;font-size:.85rem;color:#8a6a1c">${esc(DB.settings.institute.toUpperCase())}</div><h1 style="margin-top:10px">CERTIFICATE OF ACHIEVEMENT</h1><p style="margin-top:18px">This is to certify that</p><div class="nm">${esc(u.name)}</div>
+    <p style="max-width:620px;margin:auto;line-height:1.8">has successfully completed the <b>Cybersecurity Awareness &amp; Phishing Detection</b> programme on ${esc(DB.settings.site)}, achieving a Security Score of <b>${cert.score}/100</b> and demonstrating the ability to identify phishing links, emails and social-engineering attacks.</p>
+    <div class="seal">🛡️</div><div class="meta"><div>Issued: <b>${new Date(cert.t).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}</b></div><div>Certificate ID: <b>${cert.code}</b></div></div></div>` };
+  return { title: 'Certificate', sub: 'Proof that you can defend yourself online', html: ok
+    ? `<div class="card center" style="max-width:560px;margin:auto">${ring(s.total, 140, s.total, 'score', true).replace('class="ring"', 'class="ring" style="margin:auto"')}<h2 class="mt">You qualify!</h2><p class="muted mb">Your Security Score meets the ${min} point requirement.</p><button class="btn" data-act="cert">📜 Generate my certificate</button></div>`
+    : `<div class="card center" style="max-width:560px;margin:auto">${ring(s.total, 140, s.total, 'of ' + min + ' needed').replace('class="ring"', 'class="ring" style="margin:auto"')}<h2 class="mt">Almost there</h2><p class="muted mb">Reach a Security Score of <b>${min}</b> and finish at least one quiz to unlock your certificate.</p>
+    <div class="row" style="justify-content:center"><a class="btn ghost sm" href="#/s/academy">Academy</a><a class="btn ghost sm" href="#/s/simulator">Simulator</a><a class="btn ghost sm" href="#/s/quiz">Quiz</a></div></div>` };
+};
+
+/* =====================================================================
+   Admin views
+   ===================================================================== */
+const AV = {};
+const studentsOnly = () => DB.users.filter(u => u.role === 'student');
+AV.index = () => {
+  const st = studentsOnly(), dang = DB.scans.filter(s => s.verdict === 'dangerous').length, openI = DB.incidents.filter(i => i.status === 'open' || i.status === 'investigating').length;
+  const avgQ = DB.attempts.length ? Math.round(DB.attempts.reduce((t, a) => t + a.score / a.total * 100, 0) / DB.attempts.length) : 0;
+  const k = [['👥', 'Students', st.length], ['🔗', 'URLs scanned', DB.scans.length], ['⚠️', 'Threats caught', dang], ['🚩', 'Open incidents', openI], ['🧠', 'Quizzes taken', DB.attempts.length], ['🎓', 'Lessons finished', DB.progress.length], ['📜', 'Certificates', DB.certs.length], ['📈', 'Avg quiz score', avgQ + '%']];
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d; });
+  const ver = ['safe', 'suspicious', 'dangerous'].map(v => DB.scans.filter(s => s.verdict === v).length);
+  return { title: 'Admin Dashboard', sub: 'Campus-wide view of cyber awareness', html: `<div class="grid g4 mb">${k.map(c => `<div class="card stat"><div class="ic">${c[0]}</div><div><b>${c[2]}</b><span>${c[1]}</span></div></div>`).join('')}</div>
+  <div class="grid gm mb"><div class="card"><h3>Scans, last 14 days</h3>${(() => { const c = days.map(d => DB.scans.filter(s => new Date(s.t).toDateString() === d.toDateString()).length); return lineChart(c, days.map(d => d.getDate()), '#5CE1E6', Math.max(1, ...c)); })()}</div><div class="card"><h3>Verdict split</h3>${donut(ver, ['#40D99B', '#FFB547', '#FF5D73'], ['Safe', 'Suspicious', 'Dangerous'])}</div></div>
+  <div class="grid g2"><div class="card"><h3>Latest incident reports</h3>${DB.incidents.length ? '' : '<p class="muted">No reports yet.</p>'}${DB.incidents.slice(-5).reverse().map(r => `<div class="reason"><b>${r.severity}</b><span>${esc(r.title)} <span class="muted sm">by ${esc(userById(r.u)?.name || '?')}</span></span></div>`).join('')}<a class="btn ghost sm mt" href="#/a/incidents">Open all</a></div>
+  <div class="card"><h3>Top students by XP</h3>${st.slice().sort((a, b) => b.xp - a.xp).slice(0, 5).map((t, n) => `<div class="reason"><b>${n + 1}</b><span>${esc(t.name)}</span><span class="muted" style="margin-left:auto">${t.xp} XP</span></div>`).join('')}</div></div>` };
+};
+AV.students = (u, a) => {
+  const s = (a ? decodeURIComponent(a) : '').toLowerCase(), rows = studentsOnly().filter(x => !s || (x.name + x.email + x.roll).toLowerCase().includes(s)).reverse();
+  return { title: 'Student Management', sub: 'Accounts, progress and access', html: `<div class="card"><div class="row nw mb"><input id="srch" placeholder="Search name, email or roll number" value="${esc(s)}"><button class="btn" id="sgo">Search</button></div>
+  <div class="tw"><table><tr><th>Student</th><th>Roll</th><th>XP</th><th>Scans</th><th>Quiz</th><th>Lessons</th><th>Status</th><th>Actions</th></tr>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><span class="muted sm">${esc(r.email)}</span></td><td>${esc(r.roll)}</td><td>${r.xp}</td><td>${DB.scans.filter(x => x.u === r.id).length}</td><td>${DB.attempts.filter(x => x.u === r.id).length}</td><td>${DB.progress.filter(x => x.u === r.id).length}</td>
+  <td><span class="badge ${r.status === 'active' ? 'ok' : 'bad'}">${r.status}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="toggleU" data-id="${r.id}">${r.status === 'active' ? 'Block' : 'Unblock'}</button> <button class="btn ghost sm" data-act="resetU" data-id="${r.id}">Reset PW</button> <button class="btn danger sm" data-act="delU" data-id="${r.id}">Delete</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No students found.</td></tr>'}</table></div></div>`,
+  after() { $('#sgo').onclick = () => { location.hash = '#/a/students/' + encodeURIComponent($('#srch').value.trim()); }; $('#srch').onkeydown = e => e.key === 'Enter' && $('#sgo').click(); } };
+};
+AV.scans = (u, a) => {
+  const v = a || '', rows = DB.scans.filter(s => !v || s.verdict === v).slice().reverse().slice(0, 200);
+  return { title: 'URL Scan Reports', sub: 'Every link checked by students', html: `<div class="card"><div class="row mb" style="justify-content:space-between"><div class="chips" style="margin:0">${[['', 'All'], ['dangerous', 'Dangerous'], ['suspicious', 'Suspicious'], ['safe', 'Safe']].map(x => `<a class="chip ${v === x[0] ? 'on' : ''}" href="#/a/scans/${x[0]}">${x[1]}</a>`).join('')}</div><button class="btn ghost sm" data-act="csv" data-v="${v}">⬇ Export CSV</button></div>
+  <div class="tw"><table><tr><th>Student</th><th>URL</th><th>Risk</th><th>Verdict</th><th>Source</th><th>When</th><th></th></tr>${rows.map(r => `<tr><td>${esc(userById(r.u)?.name || '?')}</td><td style="word-break:break-all;max-width:320px">${esc(r.url.length > 80 ? r.url.slice(0, 80) + '…' : r.url)}</td><td>${r.score}</td><td>${badge(r.verdict)}</td><td><span class="badge info">${r.source}</span></td><td class="muted">${ago(r.t)}</td><td><button class="btn ghost sm" data-act="delScan" data-id="${r.id}">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No scans yet.</td></tr>'}</table></div></div>` };
+};
+AV.incidents = () => ({ title: 'Incident Reports', sub: 'Review, respond and close', html: (DB.incidents.length ? '' : '<div class="card"><p class="muted">No incident reports yet.</p></div>') +
+  DB.incidents.slice().sort((x, y) => ['open', 'investigating', 'resolved', 'rejected'].indexOf(x.status) - ['open', 'investigating', 'resolved', 'rejected'].indexOf(y.status) || y.t - x.t).map(r => { const w = userById(r.u); return `<div class="card mb"><div class="row nw" style="justify-content:space-between;align-items:flex-start"><h3>${esc(r.title)}</h3><span><span class="badge ${SEV[r.severity]}">${r.severity}</span> <span class="badge ${STS[r.status]}">${r.status}</span></span></div>
+  <p class="sm muted">By ${esc(w?.name || '?')} (${esc(w?.email || '')}) · ${esc(r.type)} · ${ago(r.t)}</p><p class="mt">${esc(r.desc).replace(/\n/g, '<br>')}</p>${r.evidence ? `<p class="sm mt">Evidence: <code>${esc(r.evidence)}</code></p>` : ''}
+  <form data-form="incStatus" class="row mt"><input type="hidden" name="id" value="${r.id}"><select name="status" style="max-width:180px">${['open', 'investigating', 'resolved', 'rejected'].map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select><input name="note" placeholder="Note to student (optional)" value="${esc(r.note || '')}"><button class="btn sm">Save</button></form></div>`; }).join('') });
+AV.quizzes = (u, a) => {
+  const ed = a ? DB.questions.find(q => q.id === +a) : null, f = k => esc(ed ? ed[k] : '');
+  return { title: 'Quiz Management', sub: 'Add, edit and remove quiz questions', html: `<div class="grid gm"><div class="card"><h3>Questions (${DB.questions.length})</h3><div class="tw"><table><tr><th>Topic</th><th>Question</th><th>Ans</th><th></th></tr>${DB.questions.map(q => `<tr><td><span class="badge info">${q.cat}</span></td><td>${esc(q.q)}</td><td>${'ABCD'[q.a]}</td><td style="white-space:nowrap"><a class="btn ghost sm" href="#/a/quizzes/${q.id}">Edit</a> <button class="btn ghost sm" data-act="delQ" data-id="${q.id}">🗑</button></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>${ed ? 'Edit question' : 'Add question'}</h3><form data-form="question">${ed ? `<input type="hidden" name="id" value="${ed.id}">` : ''}<label style="margin-top:0">Topic</label><select name="cat">${['phishing', 'passwords', 'malware', 'social', 'privacy'].map(c => `<option ${ed && ed.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+  <label>Question</label><textarea name="q" style="min-height:70px">${f('q')}</textarea>${[0, 1, 2, 3].map(i => `<label>Option ${'ABCD'[i]}</label><input name="o${i}" value="${esc(ed ? ed.o[i] : '')}">`).join('')}
+  <label>Correct answer</label><select name="a">${'ABCD'.split('').map((l, i) => `<option value="${i}" ${ed && ed.a === i ? 'selected' : ''}>${l}</option>`).join('')}</select><label>Explanation shown after answering</label><input name="x" value="${f('x')}">
+  <div class="row mt"><button class="btn">${ed ? 'Save changes' : 'Add question'}</button>${ed ? '<a class="btn ghost" href="#/a/quizzes">Cancel</a>' : ''}</div></form></div></div>` };
+};
+AV.courses = (u, a) => {
+  const cid = +a;
+  if (!cid) return { title: 'Course Management', sub: 'Build the Academy content', html: `<div class="grid gm"><div class="card"><h3>Courses</h3><div class="tw"><table><tr><th>Title</th><th>Level</th><th>Lessons</th><th></th></tr>${DB.courses.map(c => `<tr><td><b>${esc(c.title)}</b><br><span class="muted sm">${esc(c.desc)}</span></td><td>${c.level}</td><td>${DB.lessons.filter(l => l.c === c.id).length}</td><td style="white-space:nowrap"><a class="btn ghost sm" href="#/a/courses/${c.id}">Lessons</a> <button class="btn ghost sm" data-act="delC" data-id="${c.id}">🗑</button></td></tr>`).join('')}</table></div></div>
+    <div class="card"><h3>Add course</h3><form data-form="course"><label style="margin-top:0">Title</label><input name="title" required><label>Description</label><textarea name="desc" style="min-height:80px"></textarea><label>Level</label><select name="level"><option>beginner</option><option>intermediate</option><option>advanced</option></select><button class="btn mt">Add course</button></form></div></div>` };
+  const c = DB.courses.find(c => c.id === cid); if (!c) return { redirect: '#/a/courses' }; const ls = DB.lessons.filter(l => l.c === cid).sort((x, y) => x.o - y.o);
+  return { title: 'Course Management', sub: c.title, html: `<p class="mb"><a href="#/a/courses">← All courses</a></p><div class="grid gm"><div class="card"><h3>${esc(c.title)} - lessons</h3>${ls.map(l => `<div class="reason"><b>${l.o}</b><span>${esc(l.title)}</span><button class="btn ghost sm" style="margin-left:auto" data-act="delL" data-id="${l.id}">🗑</button></div>`).join('') || '<p class="muted">No lessons yet.</p>'}</div>
+  <div class="card"><h3>Add lesson</h3><form data-form="lesson"><input type="hidden" name="c" value="${cid}"><label style="margin-top:0">Title</label><input name="title" required><label>Content (HTML allowed: p, ul, ol, b, code)</label><textarea name="html" style="min-height:160px" placeholder="<p>Lesson text…</p>"></textarea><button class="btn mt">Add lesson</button></form></div></div>` };
+};
+AV.analytics = () => {
+  const reg = {}; studentsOnly().forEach(s => { const k = new Date(s.created).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }); reg[k] = (reg[k] || 0) + 1; });
+  const inc = {}; DB.incidents.forEach(i => inc[i.type] = (inc[i.type] || 0) + 1);
+  const cat = {}; DB.attempts.forEach(a => { (cat[a.cat] = cat[a.cat] || []).push(a.score / a.total * 100); });
+  const hosts = {}; DB.scans.filter(s => s.verdict === 'dangerous').forEach(s => { try { const h = new URL(normUrl(s.url)).hostname; hosts[h] = (hosts[h] || 0) + 1; } catch (e) { } });
+  const sim = {}; DB.sims.forEach(s => { (sim[s.scenario] = sim[s.scenario] || []).push(s.ok ? 100 : 0); });
+  const ver = ['safe', 'suspicious', 'dangerous'].map(v => DB.scans.filter(s => s.verdict === v).length), top = Object.entries(hosts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return { title: 'Security Analytics', sub: 'Trends across all students', html: `<div class="grid g2"><div class="card"><h3>Student sign-ups</h3>${bars(Object.keys(reg), Object.values(reg), '#9A8CFF')}</div><div class="card"><h3>Link verdicts</h3>${donut(ver, ['#40D99B', '#FFB547', '#FF5D73'], ['Safe', 'Suspicious', 'Dangerous'])}</div>
+  <div class="card"><h3>Incident types</h3>${bars(Object.keys(inc), Object.values(inc), '#FFB547')}</div><div class="card"><h3>Average quiz score by topic</h3>${bars(Object.keys(cat), Object.values(cat).map(a => Math.round(a.reduce((x, y) => x + y, 0) / a.length)), 'var(--ice)', 100, '%')}</div>
+  <div class="card"><h3>Most flagged domains</h3>${top.length ? top.map(([h, n]) => `<div class="reason"><b>${n}</b><span><code>${esc(h)}</code></span></div>`).join('') : '<p class="muted">No dangerous links yet.</p>'}</div>
+  <div class="card"><h3>Hardest simulator scenarios</h3>${Object.keys(sim).length ? Object.entries(sim).map(([k, v]) => [k, Math.round(v.reduce((x, y) => x + y, 0) / v.length), v.length]).sort((x, y) => x[1] - y[1]).map(r => `<div class="reason"><b>${r[1]}%</b><span>${esc(r[0])} <span class="muted sm">(${r[2]} attempts)</span></span></div>`).join('') : '<p class="muted">No simulator data yet.</p>'}</div></div>` };
+};
+AV.settings = u => ({ title: 'System Settings', sub: 'Platform and certificate rules', html: `<div class="grid gm"><div class="card"><form data-form="settings"><label style="margin-top:0">Platform name</label><input name="site" value="${esc(DB.settings.site)}"><label>Institute name (printed on certificates)</label><input name="institute" value="${esc(DB.settings.institute)}">
+  <div class="grid g3"><div><label>Quiz seconds per question</label><input type="number" name="quizSecs" value="${DB.settings.quizSecs}"></div><div><label>Questions per quiz</label><input type="number" name="quizQ" value="${DB.settings.quizQ}"></div><div><label>Certificate min. score</label><input type="number" name="certMin" value="${DB.settings.certMin}"></div></div>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="reg" ${DB.settings.reg ? 'checked' : ''}> Allow new student registration</label><label>Change my admin password (leave blank to keep)</label><input type="password" name="pw" autocomplete="new-password"><button class="btn mt">Save settings</button></form></div>
+  <div class="card"><h3>Data & backup</h3><p class="sm muted">All data lives in this browser. Export a backup file to move it to another device, or reset the demo.</p><div class="row mt"><button class="btn ghost sm" data-act="export">⬇ Export backup</button><label class="btn ghost sm" style="margin:0;cursor:pointer">⬆ Import<input type="file" id="imp" accept=".json" hidden></label><button class="btn danger sm" data-act="reset">Reset all data</button></div>
+  <div class="card flat mt"><b>🧠 Engine</b><p class="sm muted">Logistic-regression model (19 features) + rules, running fully in the browser.${memOnly ? '<br><b style="color:var(--amber)">Storage is blocked - data will be lost on refresh. Open the file via a normal Chrome tab.</b>' : ''}</p></div></div></div>`,
+  after() { $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.users || !d.settings) throw 0; DB = d; save(); flash('Backup imported. Please log in again.'); DB.session = null; save(); nav('#/login'); } catch (x) { toast('❌', 'Invalid backup', 'That file is not a CyberGuard backup.'); } }; r.readAsText(f); }; } });
+
+/* =====================================================================
+   Landing, login, register
+   ===================================================================== */
+function landing() {
+  appEl().innerHTML = `<div class="wrap"><div class="navtop"><div class="brand" style="padding:0"><span class="lg">🛡️</span>${esc(DB.settings.site)}</div><div class="row nw"><a class="btn ghost sm" href="#/login">Log in</a><a class="btn sm" href="#/register">Join free</a></div></div>
+  <section class="hero"><div><span class="badge info">AI-powered cybersecurity training for students</span><h1 style="margin-top:16px">Paste the link.<br>We'll tell you if it bites.</h1><p class="lead">Check suspicious URLs with machine learning, practise against simulated attacks, and earn a certificate that proves you can spot a scam.</p>
+  <div class="card" style="padding:16px"><label style="margin-top:0" for="demo">Try the detector now - no login needed</label><div class="scanbox"><input id="demo" placeholder="e.g. http://paypal-verify-482.xyz/login" autocomplete="off" autocapitalize="off" inputmode="url"><button class="btn" id="demoBtn">Check link</button></div><div class="result" id="demoRes"></div></div>
+  <div class="row mt"><a class="btn mint" href="#/login" data-act="demoLogin">▶ Open demo as student</a></div></div>
+  <div class="radar" aria-hidden="true"><span class="bl" style="top:22%;left:64%"></span><span class="bl" style="top:68%;left:28%;animation-delay:.8s"></span><span class="bl" style="top:55%;left:78%;animation-delay:1.5s"></span><div class="core">🛡️</div></div></section>
+  <section class="tiles" style="padding-bottom:50px">${[['🛡️', 'AI Phishing Detector', 'ML + rules score any URL and explain why.'], ['✉️', 'Email Analyzer', 'Paste a suspicious email, see every red flag.'], ['📷', 'QR Scanner', 'Check a QR code before you open it.'], ['🎯', 'Attack Simulator', 'Spot scams in realistic fake messages.'], ['🔑', 'Password Lab', 'Strength, crack time and a generator.'], ['📜', 'Certificate', 'Earn a printable certificate.']].map(f => `<div class="tile"><span class="e">${f[0]}</span><b>${f[1]}</b><span class="d">${f[2]}</span></div>`).join('')}</section></div>
+  <div class="foot">AI-Based Cybersecurity Awareness and Phishing Detection System for Students · BCA Final Year Project</div>`;
+  const go = () => { const v = $('#demo').value.trim(); if (v) renderScan($('#demoRes'), analyzeURL(v)); };
+  $('#demoBtn').onclick = go; $('#demo').onkeydown = e => e.key === 'Enter' && go();
+}
+function authView(kind) {
+  const reg = kind === 'register', ok = takeFlash();
+  appEl().innerHTML = `<div class="auth"><div class="card"><a href="#/" class="brand" style="padding-left:0"><span class="lg">🛡️</span>${esc(DB.settings.site)}</a><h2 style="margin:6px 0 4px">${reg ? 'Create your account' : 'Welcome back'}</h2><p class="muted sm">${reg ? 'Free for students. Takes 20 seconds.' : 'Log in to continue your training.'}</p>${ok}<div id="err"></div>
+  ${reg && !DB.settings.reg ? '<div class="alert err mt">Registration is closed by the administrator.</div>' : `<form data-form="${kind}">${reg ? '<label>Full name</label><input name="name" required><label>Roll number (optional)</label><input name="roll">' : ''}
+  <label>Email</label><input type="email" name="email" required autocapitalize="off"><label>Password${reg ? ' (8+ characters)' : ''}</label><input type="password" name="pw" required ${reg ? 'minlength="8"' : ''}><button class="btn mt full">${reg ? 'Create account' : 'Log in'}</button></form>`}
+  ${reg ? '' : `<div class="card flat mt sm"><b>Demo logins</b><br>Student: <code>student@cyberguard.local</code> / <code>Student@123</code><br>Admin: <code>admin@cyberguard.local</code> / <code>Admin@123</code><div class="row mt"><button class="btn ghost sm" data-act="fill" data-e="student@cyberguard.local" data-p="Student@123">Fill student</button><button class="btn ghost sm" data-act="fill" data-e="admin@cyberguard.local" data-p="Admin@123">Fill admin</button></div></div>`}
+  <p class="sm muted center mt">${reg ? 'Already registered? <a href="#/login">Log in</a>' : 'New here? <a href="#/register">Create a student account</a>'}</p></div></div>`;
+}
+
+/* =====================================================================
+   Actions, forms and router
+   ===================================================================== */
+const nav = h => { if (location.hash === h) route(); else location.hash = h; };
+const ACT = {
+  menu: () => $('#side')?.classList.toggle('open'),
+  logout: () => { DB.session = null; save(); nav('#/login'); },
+  fill: t => { $('[name=email]').value = t.dataset.e; $('[name=pw]').value = t.dataset.p; },
+  demoLogin: () => { const s = DB.users.find(x => x.email === 'student@cyberguard.local'); if (s) { DB.session = s.id; save(); nav('#/s/dashboard'); } },
+  again: () => route(),
+  print: () => window.print(),
+  lesson: t => { const u = curUser(), l = DB.lessons.find(x => x.id === +t.dataset.l); if (!l) return;
+    if (!DB.progress.some(p => p.u === u.id && p.l === l.id)) { DB.progress.push({ u: u.id, l: l.id }); addXP(u.id, 10); }
+    const all = DB.lessons.filter(x => x.c === l.c).sort((a, b) => a.o - b.o), complete = all.every(x => DB.progress.some(p => p.u === u.id && p.l === x.id));
+    if (complete && grant(u.id, 'scholar')) { addXP(u.id, DB.courses.find(c => c.id === l.c)?.xp || 0); flash('Course complete! You earned bonus XP.'); }
+    commit(); const next = all.find(x => x.o > l.o); nav('#/s/academy/' + l.c + '/' + (next ? next.id : l.id)); },
+  cert: () => { const u = curUser(), s = secScore(u.id); if (DB.certs.some(c => c.u === u.id)) return;
+    DB.certs.push({ u: u.id, code: 'CG-' + new Date().getFullYear() + '-' + Math.random().toString(16).slice(2, 8).toUpperCase(), score: s.total, t: now() }); grant(u.id, 'certified'); flash('Congratulations! Your certificate is ready.'); commit(); route(); },
+  toggleU: t => { const x = userById(+t.dataset.id); x.status = x.status === 'active' ? 'blocked' : 'active'; flash('Status updated for ' + x.name); save(); route(); },
+  resetU: t => { const x = userById(+t.dataset.id), pw = 'Cg@' + Math.floor(100000 + Math.random() * 900000); x.pw = hashPw(pw); flash('New password for ' + x.name + ': ' + pw + ' (share it privately)'); save(); route(); },
+  delU: t => { if (!confirm('Delete this student and all their data?')) return; const id = +t.dataset.id; DB.users = DB.users.filter(x => x.id !== id); ['scans', 'emails', 'incidents', 'progress', 'attempts', 'sims', 'ach', 'certs'].forEach(k => DB[k] = DB[k].filter(r => r.u !== id)); flash('Student deleted.'); save(); route(); },
+  delScan: t => { DB.scans = DB.scans.filter(x => x.id !== +t.dataset.id); save(); route(); },
+  delQ: t => { if (confirm('Delete question?')) { DB.questions = DB.questions.filter(x => x.id !== +t.dataset.id); flash('Question deleted.'); save(); route(); } },
+  delC: t => { if (confirm('Delete course and its lessons?')) { const id = +t.dataset.id; DB.courses = DB.courses.filter(x => x.id !== id); DB.lessons = DB.lessons.filter(x => x.c !== id); flash('Course deleted.'); save(); route(); } },
+  delL: t => { if (confirm('Delete lesson?')) { DB.lessons = DB.lessons.filter(x => x.id !== +t.dataset.id); flash('Lesson deleted.'); save(); route(); } },
+  csv: t => { const v = t.dataset.v, rows = [['student', 'url', 'risk', 'verdict', 'source', 'date']].concat(DB.scans.filter(s => !v || s.verdict === v).map(s => [userById(s.u)?.name, s.url, s.score, s.verdict, s.source, new Date(s.t).toISOString()]));
+    download('url_scans.csv', rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv'); },
+  export: () => download('cyberguard-backup.json', JSON.stringify(DB), 'application/json'),
+  reset: () => { if (confirm('Erase ALL data and restore the demo? This cannot be undone.')) { DB = seed(); save(); nav('#/login'); } },
+};
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const FORMS = {
+  login: (f, d) => { const u = DB.users.find(x => x.email === d.email.trim().toLowerCase());
+    if (!u || u.pw !== hashPw(d.pw)) return $('#err').innerHTML = '<div class="alert err mt">Email or password is incorrect.</div>';
+    if (u.status !== 'active') return $('#err').innerHTML = '<div class="alert err mt">Your account is blocked. Contact the administrator.</div>';
+    DB.session = u.id; u.last = now(); save(); nav(u.role === 'admin' ? '#/a/index' : '#/s/dashboard'); },
+  register: (f, d) => { const email = d.email.trim().toLowerCase(), err = m => $('#err').innerHTML = `<div class="alert err mt">${m}</div>`;
+    if (d.name.trim().length < 2) return err('Please enter your full name.'); if (d.pw.length < 8) return err('Password must be at least 8 characters.'); if (DB.users.some(x => x.email === email)) return err('This email is already registered.');
+    DB.users.push({ id: nid(), name: d.name.trim(), email, pw: hashPw(d.pw), role: 'student', roll: (d.roll || '').trim(), xp: 0, status: 'active', created: now() }); save(); flash('Account created! Please log in.'); nav('#/login'); },
+  incident: (f, d) => { const u = curUser(); if (d.title.trim().length < 4 || d.description.trim().length < 10) { toast('⚠️', 'Incomplete', 'Title 4+ and description 10+ characters.'); return; }
+    DB.incidents.push({ id: nid(), u: u.id, type: d.type, severity: d.severity, title: d.title.trim().slice(0, 190), desc: d.description.trim(), evidence: (d.evidence || '').trim().slice(0, 490), status: 'open', note: '', t: now() }); addXP(u.id, 15); grant(u.id, 'reporter');
+    flash('Report submitted. Thank you for keeping the campus safe! The admin team will review it.'); commit(); route(); },
+  incStatus: (f, d) => { const i = DB.incidents.find(x => x.id === +d.id); if (i) { i.status = d.status; i.note = d.note.trim(); } flash('Incident updated.'); save(); route(); },
+  question: (f, d) => { const o = [d.o0, d.o1, d.o2, d.o3].map(s => s.trim()); if (!d.q.trim() || o.some(x => !x)) { toast('⚠️', 'Incomplete', 'Fill the question and all four options.'); return; }
+    const rec = { cat: d.cat, q: d.q.trim(), o, a: +d.a, x: d.x.trim() }; if (d.id) Object.assign(DB.questions.find(q => q.id === +d.id), rec); else DB.questions.push({ id: nid(), ...rec });
+    flash(d.id ? 'Question updated.' : 'Question added.'); save(); nav('#/a/quizzes'); },
+  course: (f, d) => { DB.courses.push({ id: nid(), title: d.title.trim(), desc: d.desc.trim(), level: d.level, icon: '🛡️', xp: 100 }); flash('Course added.'); save(); route(); },
+  lesson: (f, d) => { const n = Math.max(0, ...DB.lessons.filter(l => l.c === +d.c).map(l => l.o)) + 1; DB.lessons.push({ id: nid(), c: +d.c, title: d.title.trim(), html: d.html, o: n }); flash('Lesson added.'); save(); route(); },
+  settings: (f, d) => { const S = DB.settings; if (d.site.trim()) S.site = d.site.trim(); if (d.institute.trim()) S.institute = d.institute.trim();
+    S.quizSecs = Math.max(5, Math.min(120, +d.quizSecs || 20)); S.quizQ = Math.max(3, Math.min(30, +d.quizQ || 10)); S.certMin = Math.max(10, Math.min(100, +d.certMin || 60)); S.reg = !!d.reg;
+    if (d.pw) { if (d.pw.length < 8) { flash('Settings saved, but the new password must be 8+ characters.', 'err'); save(); route(); return; } curUser().pw = hashPw(d.pw); }
+    flash('Settings saved.'); save(); route(); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (t && ACT[t.dataset.act]) { e.preventDefault(); ACT[t.dataset.act](t, e); return; }
+  const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return; }
+  if (e.target.closest('a[href^="#/"]')) $('#side')?.classList.remove('open');
+  else if ($('#side')?.classList.contains('open') && !e.target.closest('#side') && !e.target.closest('.bnav')) $('#side').classList.remove('open');
+});
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f, Object.fromEntries(new FormData(f))); });
+
+function route() {
+  $('#side')?.classList.remove('open');
+  const [p0, p1, p2, p3] = location.hash.replace(/^#\/?/, '').split('/'), u = curUser();
+  if (u && u.status !== 'active') { DB.session = null; save(); return route(); }
+  if (p0 === 'register') { if (u) { location.hash = '#/'; return; } authView('register'); return; }
+  if (p0 === 'login') { if (u) { location.hash = '#/'; return; } authView('login'); return; }
+  if (!u) { if (!p0) { landing(); window.scrollTo(0, 0); return; } location.hash = '#/login'; return; }
+  if (!p0) { location.hash = u.role === 'admin' ? '#/a/index' : '#/s/dashboard'; return; }
+  if ((p0 === 'a' && u.role !== 'admin') || (p0 === 's' && u.role === 'admin')) { location.hash = '#/'; return; }
+  const V = p0 === 'a' ? AV : SV, fn = V[p1] || V[p0 === 'a' ? 'index' : 'dashboard'], v = fn(u, p2, p3);
+  if (v.redirect) { location.hash = v.redirect; return; }
+  appEl().innerHTML = shell(p0, V[p1] ? p1 : (p0 === 'a' ? 'index' : 'dashboard'), v.title, v.sub, v.html);
+  window.scrollTo(0, 0); animate(); v.after && v.after();
+}
+window.addEventListener('hashchange', route);
+load(); route();
+if (memOnly) setTimeout(() => toast('⚠️', 'Storage blocked', 'Progress will not be saved after you close this page.'), 800);
+</script>
+</body></html>
